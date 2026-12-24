@@ -5,79 +5,79 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta
-    name="description"
-    content="山形の未来を、一緒に創る。地域の課題を調査し、データとアイデアから山形の新しい可能性を考えるプロジェクトです。"
-  >
+  <meta name="description" content="山形の未来を、一緒に創る。地域の課題を調査し、改善案を考え、山形全体の未来を創造するプロジェクトです。">
 
   <meta name="theme-color" content="#111C19">
 
   <title>YAMAGATA FUTURE PROJECT | 山形の未来を、一緒に創る。</title>
 
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/style.css">
+
+  <script src="./js/main.js" defer></script>
 </head>
 
 <body>
 
   <!-- Header -->
   <header class="site-header">
-    <div class="container header-inner">
+    <div class="header-inner">
 
-      <a href="#" class="site-logo">
-        YAMAGATA
-        <span>FUTURE PROJECT</span>
+      <a href="#home" class="site-logo">
+        YAMAGATA <span>FUTURE</span>
       </a>
 
       <button
         class="menu-toggle"
-        aria-label="メニューを開く"
+        type="button"
         aria-expanded="false"
         aria-controls="global-nav"
+        aria-label="メニューを開く"
       >
-        <span></span>
-        <span></span>
-        <span></span>
+        MENU
       </button>
 
       <nav class="global-nav" id="global-nav">
-        <a href="#about">プロジェクトについて</a>
-        <a href="#issues">山形の課題</a>
-        <a href="#data">データ</a>
-        <a href="#ideas">未来への提案</a>
+        <a href="#about">ABOUT</a>
+        <a href="#issues">ISSUES</a>
+        <a href="#data">DATA</a>
+        <a href="#ideas">IDEAS</a>
+        <a href="#philosophy">PHILOSOPHY</a>
       </nav>
 
     </div>
   </header>
 
-
   <main>
 
     <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-content">
+    <section class="hero" id="home">
+      <div class="hero-content">
 
-        <span class="hero-label">
-          BUILD THE FUTURE OF YAMAGATA
-        </span>
+        <p class="hero-label">
+          YAMAGATA FUTURE PROJECT
+        </p>
 
         <h1 class="hero-title">
           山形の未来を、<br>
-          <span class="text-accent">一緒に創る。</span>
+          <span>一緒に創る。</span>
         </h1>
 
         <p class="hero-description">
           街だけじゃない。山形全体をもっと面白く。<br>
-          地域の可能性を見つけ、課題を考え、<br>
-          新しい未来への一歩を提案します。
+          地域の魅力を見つめ直し、課題を知り、
+          新しい未来への可能性を考えるプロジェクトです。
         </p>
 
         <div class="hero-actions">
-          <a href="#issues" class="btn btn-primary">
+          <a href="#issues" class="button button-primary">
             山形の課題を知る
           </a>
 
-          <a href="#about" class="btn btn-secondary">
+          <a href="#about" class="button button-secondary">
             プロジェクトについて
           </a>
         </div>
@@ -85,259 +85,294 @@
       </div>
     </section>
 
-
     <!-- About -->
     <section class="section" id="about">
       <div class="container">
 
-        <div class="section-title">
-          <span class="hero-label">ABOUT PROJECT</span>
-          <h2>このプロジェクトについて</h2>
-        </div>
+        <div class="section-heading">
+          <span class="section-label">ABOUT PROJECT</span>
 
-        <p class="section-description">
-          山形には、まだ活かしきれていない魅力や可能性がある。
-          私たちは地域の現状を調べ、課題を見つけ、
-          データとアイデアをもとに改善の方向性を考えます。
-          そして、より良い地域づくりにつながる提案を目指します。
-        </p>
+          <h2 class="section-title">
+            山形の未来を考える。
+          </h2>
+
+          <p class="section-description">
+            地域の現状を知り、課題を見つけ、
+            より良い未来につながるアイデアを考えていきます。
+          </p>
+        </div>
 
         <div class="content-grid">
 
           <article class="content-card">
             <div class="content-card-body">
-              <h3>現状を知る</h3>
+              <h3>01. 現状を知る</h3>
               <p>
-                地域の状況や統計データ、現地の様子を調べ、
-                山形の今を正しく把握します。
+                山形の地域環境や経済、人口、商業、
+                娯楽などの現状を調査します。
               </p>
             </div>
           </article>
 
           <article class="content-card">
             <div class="content-card-body">
-              <h3>課題を考える</h3>
+              <h3>02. 課題を考える</h3>
               <p>
-                地域が抱える問題を整理し、
-                その背景や原因を考えます。
+                統計や現地調査、市民の声をもとに、
+                地域が抱える課題を整理します。
               </p>
             </div>
           </article>
 
           <article class="content-card">
             <div class="content-card-body">
-              <h3>未来を提案する</h3>
+              <h3>03. 未来を提案する</h3>
               <p>
-                地域の魅力を活かしながら、
-                実現可能な改善案を提案します。
+                地域の特徴や資源を生かし、
+                実現可能な改善案を考えます。
               </p>
             </div>
           </article>
 
         </div>
-
       </div>
     </section>
-
 
     <!-- Issues -->
     <section class="section" id="issues">
       <div class="container">
 
-        <div class="section-title">
-          <span class="hero-label">LOCAL ISSUES</span>
-          <h2>山形が抱える課題</h2>
-        </div>
+        <div class="section-heading">
+          <span class="section-label">LOCAL ISSUES</span>
 
-        <p class="section-description">
-          地域の未来を考えるために、
-          まずは現状と課題を知ることから始めます。
-        </p>
+          <h2 class="section-title">
+            山形が抱える課題。
+          </h2>
+
+          <p class="section-description">
+            まずは地域の現状を知ることから。
+            さまざまな視点から山形の課題を考えます。
+          </p>
+        </div>
 
         <div class="category-grid">
 
           <article class="category-card">
             <div class="category-icon">01</div>
             <h3>商業・街づくり</h3>
-            <p>商店街の空洞化や地域商業の活性化。</p>
+            <p>
+              商店街の空洞化、商業施設の活用、
+              地域のにぎわいについて考えます。
+            </p>
           </article>
 
           <article class="category-card">
             <div class="category-icon">02</div>
             <h3>娯楽・遊び場</h3>
-            <p>子供から大人まで楽しめる場所の充実。</p>
+            <p>
+              子供から大人まで楽しめる
+              施設や体験の可能性を考えます。
+            </p>
           </article>
 
           <article class="category-card">
             <div class="category-icon">03</div>
             <h3>自然・地域資源</h3>
-            <p>山や自然環境の活用と維持管理。</p>
+            <p>
+              山や森林、公園などの自然資源を
+              生かした地域づくりを考えます。
+            </p>
           </article>
 
           <article class="category-card">
             <div class="category-icon">04</div>
             <h3>経済・雇用</h3>
-            <p>賃金や物価、働く環境の改善。</p>
+            <p>
+              賃金や物価、働く環境、
+              地域経済の課題を調査します。
+            </p>
           </article>
 
           <article class="category-card">
             <div class="category-icon">05</div>
-            <h3>人口・若者</h3>
-            <p>人口減少や若者の県外流出。</p>
+            <h3>人口・暮らし</h3>
+            <p>
+              人口減少や若者の県外流出、
+              暮らしやすさについて考えます。
+            </p>
           </article>
 
           <article class="category-card">
             <div class="category-icon">06</div>
             <h3>交通・アクセス</h3>
-            <p>地域間の移動や交通手段の確保。</p>
+            <p>
+              公共交通や地域間の移動、
+              利便性について考えます。
+            </p>
           </article>
 
         </div>
-
       </div>
     </section>
-
 
     <!-- Data -->
     <section class="section" id="data">
       <div class="container">
 
-        <div class="section-title">
-          <span class="hero-label">DATA & RESEARCH</span>
-          <h2>データから山形を知る</h2>
-        </div>
+        <div class="section-heading">
+          <span class="section-label">DATA & RESEARCH</span>
 
-        <p class="section-description">
-          印象や思い込みだけで判断せず、
-          公開されている統計や調査結果をもとに
-          地域の現状を分析します。
-        </p>
-
-        <div class="data-panel">
-          <h3>調査・分析コンテンツ</h3>
-
-          <div class="content-grid">
-            <div>
-              <p class="data-label">POPULATION</p>
-              <p>人口・転出入</p>
-            </div>
-
-            <div>
-              <p class="data-label">ECONOMY</p>
-              <p>賃金・物価・雇用</p>
-            </div>
-
-            <div>
-              <p class="data-label">REGIONAL DATA</p>
-              <p>商業・観光・地域資源</p>
-            </div>
-          </div>
+          <h2 class="section-title">
+            データから山形を知る。
+          </h2>
 
           <p class="section-description">
-            ※現在は調査コンテンツの準備段階です。
-            数値は出典・調査年・対象地域を確認したうえで掲載します。
+            感覚だけで判断せず、統計や公的資料を
+            もとに地域の現状を分析します。
           </p>
+        </div>
+
+        <div class="data-panel">
+
+          <p class="data-label">RESEARCH PROJECT</p>
+
+          <h3>数字の先に、地域の課題が見えてくる。</h3>
+
+          <p class="section-description">
+            人口・賃金・物価・商業・観光などの
+            データを整理し、山形の現状を
+            分かりやすく伝えていきます。
+          </p>
+
         </div>
 
       </div>
     </section>
-
 
     <!-- Ideas -->
     <section class="section" id="ideas">
       <div class="container">
 
-        <div class="section-title">
-          <span class="hero-label">FUTURE IDEAS</span>
-          <h2>山形の未来への提案</h2>
-        </div>
+        <div class="section-heading">
+          <span class="section-label">FUTURE IDEAS</span>
 
-        <p class="section-description">
-          課題を見つけるだけでは終わらない。
-          地域の魅力と可能性を活かした未来を考えます。
-        </p>
+          <h2 class="section-title">
+            山形の未来への提案。
+          </h2>
+
+          <p class="section-description">
+            課題を見つけるだけで終わらせず、
+            具体的な改善案につなげていきます。
+          </p>
+        </div>
 
         <div class="content-grid">
 
           <article class="content-card">
             <div class="content-card-body">
+              <span class="badge">IDEA 01</span>
               <h3>体験型アドベンチャーパーク</h3>
               <p>
-                自然や地形を活用し、子供も大人も
-                思い切り体を動かして楽しめる場所を考えます。
+                自然や広い土地を活用し、
+                子供も大人も楽しめる遊び場を考えます。
               </p>
-              <span class="badge">企画構想</span>
             </div>
           </article>
 
           <article class="content-card">
             <div class="content-card-body">
-              <h3>地域資源の再活用</h3>
+              <span class="badge">IDEA 02</span>
+              <h3>自然資源の有効活用</h3>
               <p>
-                山形の自然や既存施設を見直し、
-                地域の新しい魅力につなげます。
+                山形の山や森林、地域の特色を生かした
+                新しい観光・交流の形を考えます。
               </p>
-              <span class="badge">企画構想</span>
             </div>
           </article>
 
           <article class="content-card">
             <div class="content-card-body">
-              <h3>暮らしやすい地域づくり</h3>
+              <span class="badge">IDEA 03</span>
+              <h3>地域の経済と雇用</h3>
               <p>
-                働く環境や交通、商業など、
-                日々の暮らしに関わる課題を考えます。
+                地域内でお金と仕事が循環する
+                仕組みづくりを考えます。
               </p>
-              <span class="badge">企画構想</span>
             </div>
           </article>
 
         </div>
-
       </div>
     </section>
 
-
-    <!-- Project Philosophy -->
-    <section class="section">
+    <!-- Philosophy -->
+    <section class="section philosophy" id="philosophy">
       <div class="container">
 
-        <div class="section-title">
-          <span class="hero-label">OUR PHILOSOPHY</span>
-          <h2>三方良しの地域づくり</h2>
+        <div class="section-heading">
+          <span class="section-label">OUR PHILOSOPHY</span>
+
+          <h2 class="section-title">
+            私たちが大切にすること。
+          </h2>
+
+          <p class="section-description">
+            目指すのは、一部の人だけが得をする
+            地域づくりではありません。
+          </p>
         </div>
 
-        <p class="section-description">
-          地域住民・事業者・行政。
-          それぞれの立場を尊重し、
-          誰か一方だけが得をするのではなく、
-          関わる人たちにとって価値のある未来を目指します。
-        </p>
+        <div class="philosophy-grid">
 
+          <div class="philosophy-item">
+            <h3>地域に良し</h3>
+            <p>
+              山形の魅力や可能性を生かし、
+              地域全体の価値を高める。
+            </p>
+          </div>
+
+          <div class="philosophy-item">
+            <h3>利用者に良し</h3>
+            <p>
+              住民や訪れる人が、
+              暮らしやすく楽しめる環境を目指す。
+            </p>
+          </div>
+
+          <div class="philosophy-item">
+            <h3>事業者に良し</h3>
+            <p>
+              地域の企業や事業者にも
+              持続的な利益が生まれる仕組みを考える。
+            </p>
+          </div>
+
+        </div>
       </div>
     </section>
 
   </main>
 
-
   <!-- Footer -->
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="footer-inner">
 
-      <div>
-        <a href="#" class="footer-logo">
-          YAMAGATA FUTURE PROJECT
-        </a>
-
-        <p class="footer-description">
-          山形の未来を、一緒に創る。
-        </p>
+      <div class="footer-logo">
+        YAMAGATA <span>FUTURE PROJECT</span>
       </div>
 
-      <p class="footer-copy">
-        &copy; <span class="current-year"></span>
-        YAMAGATA FUTURE PROJECT
+      <p class="footer-description">
+        山形の未来を、一緒に創る。<br>
+        街だけじゃない。山形全体をもっと面白く。
       </p>
+
+      <div class="footer-copy">
+        <p>
+          &copy; <span class="current-year"></span>
+          YAMAGATA FUTURE PROJECT.
+        </p>
+      </div>
 
     </div>
   </footer>
