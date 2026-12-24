@@ -6,76 +6,165 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  /* -----------------------------------------
-     1. Mobile Navigation
-  ----------------------------------------- */
+  /* =========================================
+     1. MOBILE NAVIGATION
+  ========================================= */
 
   const menuButton = document.querySelector(".menu-toggle");
   const globalNav = document.querySelector(".global-nav");
 
   if (menuButton && globalNav) {
+
+    // メニューの状態を更新
+    const updateMenu = (isOpen) => {
+
+      menuButton.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+      );
+
+      menuButton.setAttribute(
+        "aria-label",
+        isOpen ? "メニューを閉じる" : "メニューを開く"
+      );
+
+      globalNav.classList.toggle("is-open", isOpen);
+    };
+
+    // ボタンクリック
     menuButton.addEventListener("click", () => {
-      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
 
-      menuButton.setAttribute("aria-expanded", String(!isOpen));
-      globalNav.classList.toggle("is-open", !isOpen);
+      const isOpen =
+        menuButton.getAttribute("aria-expanded") === "true";
+
+      updateMenu(!isOpen);
+
     });
 
-    // Close menu when a navigation link is selected
+    // リンク選択時に閉じる
     globalNav.querySelectorAll("a").forEach((link) => {
+
       link.addEventListener("click", () => {
-        menuButton.setAttribute("aria-expanded", "false");
-        globalNav.classList.remove("is-open");
+        updateMenu(false);
       });
+
     });
 
-    // Close menu with Escape key
+    // Escapeキーで閉じる
     document.addEventListener("keydown", (event) => {
+
       if (event.key === "Escape") {
-        menuButton.setAttribute("aria-expanded", "false");
-        globalNav.classList.remove("is-open");
+        updateMenu(false);
       }
+
     });
+
+    // PC表示に戻ったときもメニュー状態をリセット
+    window.addEventListener("resize", () => {
+
+      if (window.innerWidth > 900) {
+        updateMenu(false);
+      }
+
+    });
+
   }
 
-  /* -----------------------------------------
-     2. Smooth Scroll
-  ----------------------------------------- */
 
-  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+  /* =========================================
+     2. SMOOTH SCROLL
+  ========================================= */
+
+  const anchorLinks = document.querySelectorAll(
+    'a[href^="#"]'
+  );
+
+  anchorLinks.forEach((link) => {
+
     link.addEventListener("click", (event) => {
+
       const targetId = link.getAttribute("href");
 
-      if (!targetId || targetId === "#") return;
+      if (!targetId || targetId === "#") {
+        return;
+      }
 
       const target = document.querySelector(targetId);
 
-      if (target) {
-        event.preventDefault();
-
-        target.scrollIntoView({
-          behavior: window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-          ).matches ? "auto" : "smooth",
-          block: "start"
-        });
+      if (!target) {
+        return;
       }
+
+      event.preventDefault();
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start"
+      });
+
     });
+
   });
 
-  /* -----------------------------------------
-     3. Footer Current Year
-  ----------------------------------------- */
+
+  /* =========================================
+     3. FOOTER CURRENT YEAR
+  ========================================= */
 
   const currentYear = document.querySelector(".current-year");
 
   if (currentYear) {
-    currentYear.textContent = new Date().getFullYear();
+
+    currentYear.textContent =
+      new Date().getFullYear();
+
   }
 
-  /* -----------------------------------------
-     4. Console Message
-  ----------------------------------------- */
+
+  /* =========================================
+     4. HEADER SCROLL EFFECT
+  ========================================= */
+
+  const siteHeader = document.querySelector(".site-header");
+
+  if (siteHeader) {
+
+    const updateHeader = () => {
+
+      siteHeader.classList.toggle(
+        "is-scrolled",
+        window.scrollY > 30
+      );
+
+    };
+
+    updateHeader();
+
+    window.addEventListener("scroll", updateHeader, {
+      passive: true
+    });
+
+  }
+
+
+  /* =========================================
+     5. EXTERNAL LINKS SECURITY
+  ========================================= */
+
+  document.querySelectorAll('a[target="_blank"]').forEach((link) => {
+
+    link.relList.add("noopener", "noreferrer");
+
+  });
+
+
+  /* =========================================
+     6. INITIALIZATION MESSAGE
+  ========================================= */
 
   console.log(
     "YAMAGATA FUTURE PROJECT initialized."
