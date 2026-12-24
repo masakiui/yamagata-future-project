@@ -1,14 +1,13 @@
 
 /* =========================================
    YAMAGATA FUTURE PROJECT
-   Design System : NATURE GREEN
-   Theme        : Dark / Modern / Nature
+   Main Stylesheet
 ========================================= */
 
 
-/* -----------------------------------------
-   01. ROOT VARIABLES
------------------------------------------ */
+/* =========================================
+   01. DESIGN SYSTEM
+========================================= */
 
 :root {
   /* Brand Colors */
@@ -17,18 +16,20 @@
   --color-accent: #6B9872;
   --color-highlight: #C4D9B9;
 
-  /* Background Colors */
-  --color-background: #111C19;
-  --color-surface: #1B2923;
-  --color-surface-hover: #25372E;
-  --color-border: #34473C;
+  /* Background */
+  --bg-main: #111C19;
+  --bg-surface: #1B2923;
+  --bg-hover: #25372E;
 
-  /* Text Colors */
-  --color-text-primary: #F2F6F2;
-  --color-text-secondary: #AABBB0;
-  --color-text-muted: #84978B;
+  /* Border */
+  --border: #34473C;
 
-  /* Status Colors */
+  /* Text */
+  --text-primary: #F2F6F2;
+  --text-secondary: #AABBB0;
+  --text-muted: #84978B;
+
+  /* Status */
   --color-success: #8DBF91;
   --color-warning: #E3B66C;
   --color-danger: #D98282;
@@ -41,72 +42,67 @@
     "Yu Gothic",
     sans-serif;
 
-  --font-heading:
-    "Noto Sans JP",
-    sans-serif;
-
-  /* Font Sizes */
-  --font-xs: 0.75rem;
-  --font-sm: 0.875rem;
-  --font-md: 1rem;
-  --font-lg: 1.25rem;
-  --font-xl: 1.75rem;
-  --font-2xl: 2.5rem;
-  --font-3xl: 3.5rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-size-2xl: 2.5rem;
+  --font-size-hero: clamp(2.5rem, 6vw, 4.5rem);
 
   /* Layout */
-  --content-width: 1200px;
+  --content-width: 1120px;
   --header-height: 76px;
 
   /* Spacing */
-  --spacing-xs: 8px;
-  --spacing-sm: 16px;
-  --spacing-md: 24px;
-  --spacing-lg: 40px;
-  --spacing-xl: 64px;
-  --spacing-2xl: 96px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
 
   /* Radius */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 20px;
-  --radius-full: 999px;
 
   /* Shadow */
-  --shadow-card:
-    0 8px 24px rgba(0, 0, 0, 0.20);
-
-  --shadow-hover:
-    0 12px 32px rgba(0, 0, 0, 0.30);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.25);
 
   /* Transition */
-  --transition-fast: 0.2s ease;
-  --transition-normal: 0.3s ease;
+  --transition: 0.3s ease;
 }
 
 
-/* -----------------------------------------
+/* =========================================
    02. RESET
------------------------------------------ */
+========================================= */
 
-* {
-  margin: 0;
-  padding: 0;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: var(--header-height);
+  scroll-padding-top: calc(var(--header-height) + 16px);
 }
 
 body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg-main);
+  color: var(--text-primary);
   font-family: var(--font-main);
-  font-size: var(--font-md);
+  font-size: var(--font-size-md);
   line-height: 1.8;
-  color: var(--color-text-primary);
-  background-color: var(--color-background);
   overflow-x: hidden;
 }
 
@@ -119,7 +115,6 @@ img {
 a {
   color: inherit;
   text-decoration: none;
-  transition: color var(--transition-fast);
 }
 
 button,
@@ -130,13 +125,25 @@ select {
 }
 
 button {
-  cursor: pointer;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+ul,
+ol {
+  padding-left: 1.5rem;
 }
 
 
-/* -----------------------------------------
+/* =========================================
    03. COMMON LAYOUT
------------------------------------------ */
+========================================= */
 
 .container {
   width: min(
@@ -147,20 +154,23 @@ button {
 }
 
 .section {
-  padding-block: var(--spacing-2xl);
+  padding-block: var(--space-9);
 }
 
 .section-title {
-  font-size: var(--font-xl);
-  font-weight: 700;
+  margin-bottom: var(--space-5);
+}
+
+.section-title h2 {
+  margin-bottom: 0;
+  font-size: var(--font-size-2xl);
   line-height: 1.4;
-  margin-bottom: var(--spacing-sm);
 }
 
 .section-description {
-  color: var(--color-text-secondary);
-  font-size: var(--font-sm);
-  margin-bottom: var(--spacing-lg);
+  max-width: 760px;
+  margin-bottom: var(--space-7);
+  color: var(--text-secondary);
 }
 
 .text-accent {
@@ -168,472 +178,94 @@ button {
 }
 
 
-/* -----------------------------------------
+/* =========================================
    04. HEADER
------------------------------------------ */
+========================================= */
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: 1000;
-  width: 100%;
   min-height: var(--header-height);
-  background: rgba(24, 53, 46, 0.96);
-  border-bottom: 1px solid var(--color-border);
-  backdrop-filter: blur(12px);
+  background: rgba(17, 28, 25, 0.96);
+  border-bottom: 1px solid var(--border);
+  transition:
+    background-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.site-header.is-scrolled {
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
 }
 
 .header-inner {
-  width: min(
-    calc(100% - 40px),
-    var(--content-width)
-  );
   min-height: var(--header-height);
-  margin-inline: auto;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-md);
+  gap: var(--space-5);
 }
 
 .site-logo {
-  font-size: var(--font-lg);
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+  font-size: 1.1rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--color-text-primary);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
 }
 
 .site-logo span {
-  color: var(--color-highlight);
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.15em;
 }
 
 .global-nav {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: var(--space-5);
 }
 
 .global-nav a {
-  color: var(--color-text-secondary);
-  font-size: var(--font-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  transition: color var(--transition);
 }
 
-.global-nav a:hover,
-.global-nav a.active {
+.global-nav a:hover {
   color: var(--color-highlight);
 }
 
-
-/* -----------------------------------------
-   05. HERO SECTION
------------------------------------------ */
-
-.hero {
-  position: relative;
-  min-height: 620px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-
-  background:
-    linear-gradient(
-      90deg,
-      rgba(17, 28, 25, 0.95) 0%,
-      rgba(17, 28, 25, 0.72) 55%,
-      rgba(17, 28, 25, 0.25) 100%
-    ),
-    url("../images/yamagata-hero.jpg")
-    center / cover no-repeat;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-  width: min(
-    calc(100% - 40px),
-    var(--content-width)
-  );
-  margin-inline: auto;
-}
-
-.hero-label {
-  display: inline-block;
-  color: var(--color-highlight);
-  font-size: var(--font-xs);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  margin-bottom: var(--spacing-md);
-}
-
-.hero-title {
-  max-width: 760px;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 800;
-  line-height: 1.5;
-  margin-bottom: var(--spacing-md);
-}
-
-.hero-description {
-  max-width: 600px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-md);
-  margin-bottom: var(--spacing-lg);
-}
-
-
-/* -----------------------------------------
-   06. BUTTONS
------------------------------------------ */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-
-  min-height: 48px;
-  padding: 12px 24px;
-
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-
-  font-size: var(--font-sm);
-  font-weight: 700;
-
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
-}
-
-.btn-primary {
-  background: var(--color-accent);
-  color: #102219;
-}
-
-.btn-primary:hover {
-  background: var(--color-highlight);
-  transform: translateY(-2px);
-}
-
-.btn-secondary {
-  color: var(--color-highlight);
-  background: transparent;
-  border-color: var(--color-accent);
-}
-
-.btn-secondary:hover {
-  background: var(--color-secondary);
-}
-
-
-/* -----------------------------------------
-   07. CATEGORY GRID
------------------------------------------ */
-
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-md);
-}
-
-.category-card {
-  padding: var(--spacing-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-
-  transition:
-    transform var(--transition-normal),
-    background var(--transition-normal),
-    box-shadow var(--transition-normal);
-}
-
-.category-card:hover {
-  background: var(--color-surface-hover);
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-hover);
-}
-
-.category-card h3 {
-  font-size: var(--font-lg);
-  margin-bottom: var(--spacing-xs);
-}
-
-.category-card p {
-  color: var(--color-text-secondary);
-  font-size: var(--font-sm);
-}
-
-.category-icon {
-  color: var(--color-highlight);
-  font-size: 2rem;
-  margin-bottom: var(--spacing-sm);
-}
-
-
-/* -----------------------------------------
-   08. CONTENT CARDS
------------------------------------------ */
-
-.content-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-md);
-}
-
-.content-card {
-  overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-
-  transition:
-    transform var(--transition-normal),
-    box-shadow var(--transition-normal);
-}
-
-.content-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-hover);
-}
-
-.content-card img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
-.content-card-body {
-  padding: var(--spacing-md);
-}
-
-.content-card h3 {
-  font-size: var(--font-lg);
-  margin-bottom: var(--spacing-xs);
-}
-
-.content-card p {
-  color: var(--color-text-secondary);
-  font-size: var(--font-sm);
-}
-
-
-/* -----------------------------------------
-   09. BADGES
------------------------------------------ */
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-
-  color: var(--color-highlight);
-  background: rgba(107, 152, 114, 0.18);
-
-  font-size: var(--font-xs);
-  font-weight: 700;
-}
-
-
-/* -----------------------------------------
-   10. DATA / STATISTICS
------------------------------------------ */
-
-.data-panel {
-  padding: var(--spacing-lg);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.data-number {
-  color: var(--color-highlight);
-  font-size: var(--font-2xl);
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.data-label {
-  color: var(--color-text-secondary);
-  font-size: var(--font-sm);
-}
-
-
-/* -----------------------------------------
-   11. FORMS
------------------------------------------ */
-
-.form-control {
-  width: 100%;
-  padding: 12px 16px;
-
-  color: var(--color-text-primary);
-  background: var(--color-surface);
-
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-
-  outline: none;
-  transition: border-color var(--transition-fast);
-}
-
-.form-control:focus {
-  border-color: var(--color-highlight);
-}
-
-.form-control::placeholder {
-  color: var(--color-text-muted);
-}
-
-
-/* -----------------------------------------
-   12. FOOTER
------------------------------------------ */
-
-.site-footer {
-  padding: var(--spacing-xl) 0;
-  background: var(--color-primary);
-  border-top: 1px solid var(--color-border);
-}
-
-.footer-inner {
-  width: min(
-    calc(100% - 40px),
-    var(--content-width)
-  );
-  margin-inline: auto;
-}
-
-.footer-logo {
-  font-size: var(--font-lg);
-  font-weight: 800;
-  margin-bottom: var(--spacing-sm);
-}
-
-.footer-description {
-  max-width: 500px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-sm);
-}
-
-.footer-copy {
-  margin-top: var(--spacing-lg);
-  padding-top: var(--spacing-md);
-
-  color: var(--color-text-muted);
-  font-size: var(--font-xs);
-
-  border-top: 1px solid var(--color-border);
-}
-
-
-/* -----------------------------------------
-   13. ACCESSIBILITY
------------------------------------------ */
-
-:focus-visible {
-  outline: 2px solid var(--color-highlight);
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-
-/* -----------------------------------------
-   14. RESPONSIVE DESIGN
------------------------------------------ */
-
-@media (max-width: 900px) {
-  .content-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .global-nav {
-    gap: 16px;
-  }
-}
-
-@media (max-width: 640px) {
-  :root {
-    --header-height: 64px;
-    --spacing-2xl: 64px;
-  }
-
-  .container {
-    width: min(
-      calc(100% - 32px),
-      var(--content-width)
-    );
-  }
-
-  .global-nav {
-    display: none;
-  }
-
-  .hero {
-    min-height: 520px;
-  }
-
-  .hero-title {
-    font-size: 2rem;
-  }
-
-  .category-grid,
-  .content-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .section-title {
-    font-size: var(--font-lg);
-  }
-
-  .data-panel {
-    padding: var(--spacing-md);
-  }
-}
 
 /* =========================================
-   MOBILE NAVIGATION
+   05. MOBILE MENU
 ========================================= */
 
 .menu-toggle {
   display: none;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 9px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
   cursor: pointer;
 }
 
 .menu-toggle span {
   display: block;
-  height: 2px;
   width: 100%;
+  height: 2px;
   margin: 5px 0;
   background: var(--text-primary);
   transition: var(--transition);
 }
 
-.global-nav.is-open {
-  display: flex;
-}
-
 @media (max-width: 900px) {
+
   .header-inner {
     position: relative;
   }
@@ -650,11 +282,12 @@ button {
     right: 0;
     z-index: 100;
     flex-direction: column;
+    align-items: stretch;
     gap: 0;
-    padding: 12px;
-    background: var(--surface);
+    padding: var(--space-3);
+    background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     box-shadow: var(--shadow-md);
   }
 
@@ -664,49 +297,388 @@ button {
 
   .global-nav a {
     display: block;
-    padding: 14px;
+    padding: var(--space-4);
   }
+
 }
 
+
 /* =========================================
-   HERO ACTIONS
+   06. HERO
 ========================================= */
+
+.hero {
+  position: relative;
+  min-height: 620px;
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(17, 28, 25, 0.94),
+      rgba(17, 28, 25, 0.55)
+    ),
+    url("../images/yamagata-hero.jpg")
+    center / cover no-repeat;
+}
+
+.hero-content {
+  padding-block: var(--space-9);
+}
+
+.hero-label {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  color: var(--color-highlight);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.hero-title {
+  margin-bottom: var(--space-5);
+  font-size: var(--font-size-hero);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+}
+
+.hero-description {
+  max-width: 620px;
+  margin-bottom: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-lg);
+}
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
+
 /* =========================================
-   DATA PANEL
+   07. BUTTONS
+========================================= */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    transform var(--transition);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: #101B15;
+}
+
+.btn-primary:hover {
+  background: var(--color-highlight);
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--color-accent);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-hover);
+}
+
+
+/* =========================================
+   08. CATEGORY CARDS
+========================================= */
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.category-card {
+  padding: var(--space-5);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition:
+    transform var(--transition),
+    border-color var(--transition),
+    background-color var(--transition);
+}
+
+.category-card:hover {
+  transform: translateY(-4px);
+  background: var(--bg-hover);
+  border-color: var(--color-accent);
+}
+
+.category-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-highlight);
+  font-weight: 800;
+}
+
+.category-card h3 {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+.category-card p {
+  margin-bottom: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+
+/* =========================================
+   09. CONTENT CARDS
+========================================= */
+
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.content-card {
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition:
+    transform var(--transition),
+    border-color var(--transition);
+}
+
+.content-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-accent);
+}
+
+.content-card-body {
+  padding: var(--space-5);
+}
+
+.content-card h3 {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+.content-card p {
+  margin-bottom: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+
+/* =========================================
+   10. BADGES
+========================================= */
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--color-highlight);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+
+/* =========================================
+   11. DATA PANEL
 ========================================= */
 
 .data-panel {
-  padding: 28px;
-  background: var(--surface);
+  padding: var(--space-6);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
 
 .data-panel h3 {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 .data-panel .content-grid {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 .data-panel .section-description {
   margin-bottom: 0;
 }
 
+.data-number {
+  color: var(--color-highlight);
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+}
+
+.data-label {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+
 /* =========================================
-   MOBILE IMPROVEMENTS
+   12. FORM CONTROLS
 ========================================= */
 
+.form-control {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.form-control:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+
+/* =========================================
+   13. FOOTER
+========================================= */
+
+.site-footer {
+  padding-block: var(--space-7);
+  background: #0C1512;
+  border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.footer-logo {
+  color: var(--text-primary);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.footer-description {
+  margin-top: var(--space-2);
+  margin-bottom: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.footer-copy {
+  margin-bottom: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+
+/* =========================================
+   14. ACCESSIBILITY
+========================================= */
+
+:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+}
+
+
+/* =========================================
+   15. RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+
+  .category-grid,
+  .content-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero {
+    min-height: 560px;
+  }
+
+}
+
 @media (max-width: 640px) {
+
+  :root {
+    --header-height: 68px;
+  }
+
+  .container {
+    width: min(calc(100% - 32px), var(--content-width));
+  }
+
+  .section {
+    padding-block: 56px;
+  }
+
+  .section-title h2 {
+    font-size: var(--font-size-xl);
+  }
+
+  .category-grid,
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    min-height: 540px;
+    background-position: center;
+  }
+
+  .hero-content {
+    padding-block: var(--space-7);
+  }
+
+  .hero-description {
+    font-size: var(--font-size-md);
+  }
+
   .hero-actions {
     flex-direction: column;
     align-items: stretch;
@@ -714,15 +686,15 @@ button {
 
   .hero-actions .btn {
     width: 100%;
-    text-align: center;
   }
 
   .data-panel {
-    padding: 20px;
+    padding: var(--space-5);
   }
 
-  .section {
-    padding-top: 56px;
-    padding-bottom: 56px;
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
   }
+
 }
