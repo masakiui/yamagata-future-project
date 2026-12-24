@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="山形県内の空き家・空き店舗・空き地活用事例を地図から探せます。">
+  <title>活用事例マップ | YAMAGATA FUTURE PROJECT</title>
+  <link rel="stylesheet" href="./css/style.css">
+
+  <style>
+    .case-map-page {
+      max-width: 1100px;
+      margin: auto;
+      padding: 40px 20px 80px;
+    }
+
+    .map-hero {
+      padding: 60px 30px;
+      border-radius: 18px;
+      background: linear-gradient(135deg,#18352E,#315C48);
+      margin-bottom: 35px;
+    }
+
+    .map-hero h1 {
+      font-size: clamp(28px,5vw,44px);
+      line-height: 1.4;
+    }
+
+    .map-hero p {
+      color: #d7e5dc;
+      line-height: 1.9;
+    }
+
+    .map-section { margin: 40px 0; }
+
+    .map-section h2 {
+      border-left: 4px solid #6B9872;
+      padding-left: 14px;
+      margin-bottom: 20px;
+    }
+
+    .map-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+      gap: 18px;
+    }
+
+    .map-card {
+      background: #1B2923;
+      border: 1px solid #34473C;
+      padding: 22px;
+      border-radius: 13px;
+    }
+
+    .map-card h3 { margin-top: 0; }
+
+    .map-card p {
+      color: #AABBB0;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .map-tag {
+      display: inline-block;
+      background: #315C48;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .map-button {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 15px;
+      background: #315C48;
+      border-radius: 8px;
+      color: white;
+      text-decoration: none;
+    }
+
+    .map-button:hover { background: #426D55; }
+
+    .map-note {
+      padding: 20px;
+      border-radius: 12px;
+      background: #25372E;
+      color: #AABBB0;
+      line-height: 1.9;
+    }
+
+    .map-back {
+      display: inline-block;
+      margin-top: 35px;
+      color: #C4D9B9;
+    }
+  </style>
+</head>
+
+<body>
+<main class="case-map-page">
+
+  <section class="map-hero">
+    <span class="map-tag">LOCAL PROJECT MAP</span>
+    <h1>山形の地域に、<br>新しい可能性を見つけよう。</h1>
+    <p>
+      空き家・空き店舗・空き地が、
+      どのように新しい役割を持っているのか。
+      実際の活用事例を地図から探せます。
+    </p>
+  </section>
+
+  <section class="map-section">
+    <h2>活用事例の所在地</h2>
+
+    <div class="map-note">
+      各地点の「地図を開く」からGoogleマップで場所を確認できます。
+      地図上の所在地は、公開資料で確認できた住所に限っています。
+    </div>
+
+    <div class="map-list">
+
+      <article class="map-card">
+        <span class="map-tag">空き店舗・短期出店</span>
+        <h3>長井市 M LOFTビル</h3>
+        <p>
+          中心市街地の空き店舗を活用したチャレンジショップ。
+          短期出店で商売を試せる場所です。
+        </p>
+        <p>住所：長井市本町1丁目8-10</p>
+        <a class="map-button"
+          href="https://www.google.com/maps/search/?api=1&query=山形県長井市本町1丁目8-10"
+          target="_blank" rel="noopener">地図を開く</a>
+      </article>
+
+      <article class="map-card">
+        <span class="map-tag">空き店舗・短期出店</span>
+        <h3>長井市 クロスバF棟</h3>
+        <p>
+          2025年度から継続するチャレンジショップ拠点。
+          新しい商いを試す場所として活用されています。
+        </p>
+        <p>住所：長井市本町2丁目2-14</p>
+        <a class="map-button"
+          href="https://www.google.com/maps/search/?api=1&query=山形県長井市本町2丁目2-14"
+          target="_blank" rel="noopener">地図を開く</a>
+      </article>
+
+      <article class="map-card">
+        <span class="map-tag">空き店舗・短期出店</span>
+        <h3>長井市 旧スコフル</h3>
+        <p>
+          高野町の路面店舗を活用したチャレンジショップ。
+          店舗としての利用を想定した拠点です。
+        </p>
+        <p>住所：長井市高野町2丁目9-35</p>
+        <a class="map-button"
+          href="https://www.google.com/maps/search/?api=1&query=山形県長井市高野町2丁目9-35"
+          target="_blank" rel="noopener">地図を開く</a>
+      </article>
+
+      <article class="map-card">
+        <span class="map-tag">空き店舗再生</span>
+        <h3>上山市 harappa</h3>
+        <p>
+          旧風月堂の建物を複数区画に分けて活用。
+          蕎麦とカフェの店舗として営業しています。
+        </p>
+        <p>住所：上山市矢来1-3-1</p>
+        <a class="map-button"
+          href="https://www.google.com/maps/search/?api=1&query=山形県上山市矢来1-3-1"
+          target="_blank" rel="noopener">地図を開く</a>
+      </article>
+
+      <article class="map-card">
+        <span class="map-tag">古民家・宿泊施設</span>
+        <h3>朝日町 松本亭一農舎</h3>
+        <p>
+          歴史ある古民家を改修したゲストハウス。
+          宿泊と地域交流の場所として活用されています。
+        </p>
+        <p>住所：朝日町常盤ろ1</p>
+        <a class="map-button"
+          href="https://www.google.com/maps/search/?api=1&query=山形県西村山郡朝日町常盤ろ1"
+          target="_blank" rel="noopener">地図を開く</a>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="map-section">
+    <h2>地図に掲載していない取り組み</h2>
+
+    <div class="map-card">
+      <span class="map-tag">空き家バンク</span>
+      <h3>大江町</h3>
+      <p>
+        令和7年度に17件の成約実績があります。
+        ただし、防犯上の理由から物件所在地は公開されていません。
+        そのため、個別物件の所在地を地図に掲載していません。
+      </p>
+      <a class="map-button"
+        href="https://www.town.oe.yamagata.jp/government/living-environment/akiya/akiya-jouhou/"
+        target="_blank" rel="noopener">公式情報を見る</a>
+    </div>
+  </section>
+
+  <section class="map-section">
+    <h2>私たちが目指すこと</h2>
+    <div class="map-note">
+      <strong>所有者に良し</strong><br>
+      使われていない物件に新しい価値を生み出す。<br><br>
+
+      <strong>利用者に良し</strong><br>
+      挑戦できる場所や新しい暮らしの選択肢を増やす。<br><br>
+
+      <strong>地域に良し</strong><br>
+      人の流れ、交流、仕事を生み出す。
+    </div>
+  </section>
+
+  <section class="map-section">
+    <h2>調査について</h2>
+    <div class="map-note">
+      本ページは公開されている所在地情報をもとに作成しています。
+      掲載地点は活用事例の所在地であり、空き物件の販売・賃貸を
+      募集していることを意味しません。
+      情報の更新に合わせて掲載地点を追加します。
+      <br><br>
+      最終確認日：2026年12月25日
+    </div>
+  </section>
+
+  <a class="map-back" href="./index.html">← トップページへ戻る</a>
+
+</main>
+</body>
+</html>
