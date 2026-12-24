@@ -516,3 +516,183 @@ ul {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =====================================
+   RESEARCH ARTICLE PAGE
+   空き店舗・空き家・空き地 調査記事
+===================================== */
+
+.research-page {
+  background: #111C19;
+  color: #F2F6F2;
+}
+
+/* 記事全体の幅 */
+.research-page main > .section > .container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* 記事タイトル */
+.research-page h1.section-title {
+  max-width: 850px;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.6;
+  margin: 18px 0 24px;
+  letter-spacing: 0.02em;
+}
+
+/* 記事の導入文 */
+.research-page .section-description {
+  line-height: 2;
+  color: #AABBB0;
+}
+
+/* 調査テーマ */
+.research-page .data-panel {
+  margin: 40px 0;
+  padding: 32px;
+  background: #1B2923;
+  border: 1px solid #34473C;
+  border-radius: 12px;
+}
+
+.research-page .data-panel h2 {
+  color: #C4D9B9;
+  margin-bottom: 16px;
+}
+
+.research-page .data-label {
+  color: #6B9872;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+}
+
+/* 記事本文 */
+.research-page article.content-card {
+  margin-top: 32px;
+  background: #1B2923;
+  border: 1px solid #34473C;
+  border-radius: 12px;
+}
+
+.research-page article.content-card .content-card-body {
+  padding: clamp(22px, 5vw, 48px);
+}
+
+/* 見出し */
+.research-page article h2 {
+  color: #C4D9B9;
+  font-size: 24px;
+  line-height: 1.6;
+  margin: 48px 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #34473C;
+}
+
+.research-page article h2:first-child {
+  margin-top: 0;
+}
+
+.research-page article h3 {
+  color: #F2F6F2;
+  font-size: 19px;
+  margin: 30px 0 12px;
+}
+
+/* 本文 */
+.research-page article p {
+  color: #D5DED7;
+  font-size: 15px;
+  line-height: 2.1;
+  margin-bottom: 20px;
+}
+
+/* リスト */
+.research-page article ul {
+  padding-left: 24px;
+  margin: 20px 0 28px;
+}
+
+.research-page article li {
+  color: #D5DED7;
+  line-height: 2;
+  margin-bottom: 8px;
+}
+
+.research-page article li::marker {
+  color: #6B9872;
+}
+
+/* 三方良し */
+.research-page .philosophy-grid {
+  margin: 28px 0;
+  gap: 20px;
+}
+
+.research-page .philosophy-item {
+  padding: 24px;
+  background: #25372E;
+  border: 1px solid #34473C;
+  border-radius: 12px;
+}
+
+.research-page .philosophy-item h3 {
+  color: #C4D9B9;
+  margin-top: 0;
+}
+
+/* ページ下部 */
+.research-page main > .section > .container > p:last-child {
+  margin-bottom: 20px;
+}
+
+.research-page .button {
+  display: inline-block;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.research-page .button:hover {
+  transform: translateY(-2px);
+}
+
+/* スマートフォン */
+@media (max-width: 768px) {
+
+  .research-page main > .section {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .research-page h1.section-title {
+    font-size: 27px;
+    line-height: 1.6;
+  }
+
+  .research-page .data-panel {
+    padding: 22px;
+    margin: 28px 0;
+  }
+
+  .research-page article.content-card .content-card-body {
+    padding: 22px;
+  }
+
+  .research-page article h2 {
+    font-size: 21px;
+    margin-top: 38px;
+  }
+
+  .research-page article h3 {
+    font-size: 17px;
+  }
+
+  .research-page article p {
+    font-size: 14px;
+    line-height: 2;
+  }
+
+}
