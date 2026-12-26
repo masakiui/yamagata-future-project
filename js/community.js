@@ -287,6 +287,172 @@ async function deletePost(postId, button) {
   }
 }
 
+// =========================================
+// REPLIES
+// =========================================
+
+// 返信一覧の取得
+async function loadReplies(postId, listElement) {
+  listElement.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.textContent = "返信を読み込んでいます...";
+  listElement.appendChild(loading);
+
+  try {
+    const { data, error } = await communityDB.rpc(
+      "get_post_replies",
+      { p_post_id: postId }
+    );
+
+    if (error) throw error;
+
+    listElement.replaceChildren();
+
+    if (!data || data.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "まだ返信はありません。";
+      listElement.appendChild(empty);
+      return;
+    }
+
+    data.forEach((reply) => {
+      const item = document.createElement("article");
+      item.className = "community-reply";
+
+      const name = document.createElement("strong");
+      name.textContent =
+        reply.display_name || "匿名ユーザー";
+
+      const date = document.createElement("small");
+      date.textContent = new Date(
+        reply.created_at
+      ).toLocaleString("ja-JP");
+
+      const body = document.createElement("p");
+      body.textContent = reply.body;
+
+      item.append(name, date, body);
+
+      if (reply.is_mine === true) {
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "button button-secondary";
+        deleteButton.textContent = "返信を削除";
+
+        deleteButton.addEventListener("click", async () => {
+          const confirmed = window.confirm(
+            "この返信を削除しますか？"
+          );
+
+          if (!confirmed) return;
+
+          deleteButton.disabled = true;
+
+          try {
+            const { data: deleted, error } =
+              await communityDB.rpc(
+                "delete_my_reply",
+                { p_reply_id: reply.id }
+              );
+
+            if (error) throw error;
+
+            if (deleted !== true) {
+              throw new Error("返信を削除できませんでした。");
+            }
+
+            setStatus("返信を削除しました。");
+            await loadReplies(postId, listElement);
+
+          } catch (error) {
+            console.error(error);
+            setStatus("返信の削除に失敗しました。");
+            deleteButton.disabled = false;
+          }
+        });
+
+        item.appendChild(deleteButton);
+      }
+
+      listElement.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    listElement.replaceChildren();
+
+    const message = document.createElement("p");
+    message.textContent = "返信を取得できませんでした。";
+    listElement.appendChild(message);
+  }
+}
+
+// 返信フォームの作成
+function createReplyForm(postId, listElement) {
+  const form = document.createElement("form");
+  form.className = "community-reply-form";
+
+  const textarea = document.createElement("textarea");
+  textarea.maxLength = 500;
+  textarea.rows = 2;
+  textarea.placeholder = "返信を書いてみよう...";
+  textarea.required = true;
+
+  const button = document.createElement("button");
+  button.type = "submit";
+  button.className = "button button-primary";
+  button.textContent = "返信する";
+
+  form.append(textarea, button);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser) {
+      setStatus("接続が完了していません。");
+      return;
+    }
+
+    const body = textarea.value.trim();
+
+    if (!body || body.length > 500) {
+      setStatus("返信は1〜500文字で入力してください。");
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      const { error } = await communityDB.rpc(
+        "create_post_reply",
+        {
+          p_post_id: postId,
+          p_body: body
+        }
+      );
+
+      if (error) throw error;
+
+      textarea.value = "";
+      setStatus("返信しました。");
+
+      await loadReplies(postId, listElement);
+
+    } catch (error) {
+      console.error(error);
+      setStatus("返信に失敗しました。");
+
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  return form;
+}
+
+
 // CREATE POST ELEMENT
 function createPostElement(post) {
   const article = document.createElement("article");
@@ -319,14 +485,15 @@ function createPostElement(post) {
 
   article.append(header, body);
 
-  // 本人の投稿だけ削除ボタンを表示
-  if (post.is_mine === true) {
-    const actions = document.createElement("div");
-    actions.className = "community-post-actions";
+  const actions = document.createElement("div");
+  actions.className = "community-post-actions";
 
+  // 自分の投稿だけ削除可能
+  if (post.is_mine === true) {
     const deleteButton = document.createElement("button");
+
     deleteButton.type = "button";
-    deleteButton.className = "community-delete-button";
+    deleteButton.className = "button button-secondary";
     deleteButton.textContent = "投稿を削除";
 
     deleteButton.addEventListener("click", () => {
@@ -334,8 +501,45 @@ function createPostElement(post) {
     });
 
     actions.appendChild(deleteButton);
-    article.appendChild(actions);
   }
+
+  // 返信表示ボタン
+  const replyButton = document.createElement("button");
+
+  replyButton.type = "button";
+  replyButton.className = "button button-secondary";
+  replyButton.textContent = "返信を見る・返信する";
+
+  actions.appendChild(replyButton);
+  article.appendChild(actions);
+
+  // 返信エリア
+  const replyPanel = document.createElement("div");
+  replyPanel.className = "community-reply-panel";
+  replyPanel.hidden = true;
+
+  const replyList = document.createElement("div");
+  replyList.className = "community-reply-list";
+
+  const replyForm = createReplyForm(
+    post.id,
+    replyList
+  );
+
+  replyPanel.append(replyForm, replyList);
+  article.appendChild(replyPanel);
+
+  // 返信エリアの開閉
+  replyButton.addEventListener("click", async () => {
+    replyPanel.hidden = !replyPanel.hidden;
+
+    if (!replyPanel.hidden) {
+      replyButton.textContent = "返信を閉じる";
+      await loadReplies(post.id, replyList);
+    } else {
+      replyButton.textContent = "返信を見る・返信する";
+    }
+  });
 
   return article;
 }
