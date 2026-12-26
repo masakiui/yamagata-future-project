@@ -14,7 +14,7 @@ const SUPABASE_URL =
 // community.js に設定している既存の
 // Publishable key をここにも設定する
 const SUPABASE_KEY =
-  "ここに既存のPublishable keyを設定";
+  "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
 
 // 管理者専用の認証セッションを使用する。
 // 一般利用者の匿名セッションとは分離する。
