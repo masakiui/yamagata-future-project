@@ -244,87 +244,87 @@
         </div>
 
 
-        <div class="community-timeline">
+<div class="community-timeline">
 
-          <div class="community-timeline-tabs">
-            <span class="is-active">おすすめ</span>
-            <span>新着</span>
-            <span>人気</span>
-          </div>
+  <div class="community-timeline-tabs">
+    <span class="is-active">新着</span>
+  </div>
 
+  <!-- 接続状態 -->
+  <p id="community-status" role="status">
+    接続しています...
+  </p>
 
-          <div class="community-post">
+  <!-- 投稿フォーム -->
+  <div class="community-posting-panel">
 
-            <div class="community-post-user">
-              <div class="community-avatar">旅</div>
+    <h3>新しい投稿</h3>
 
-              <div>
-                <strong>山形の旅人</strong>
-                <span>@sample001 · サンプル投稿</span>
-              </div>
-            </div>
+    <form id="community-post-form">
 
-            <p class="community-post-text">
-              山形で、もっと若い人が楽しめるイベントが
-              増えたら面白そう！
-            </p>
+      <textarea
+        id="community-post-body"
+        maxlength="500"
+        rows="4"
+        placeholder="自由に投稿してみよう..."
+        required
+      ></textarea>
 
-            <div class="community-post-tags">
-              #山形 #イベント #娯楽
-            </div>
+      <p class="community-form-note">
+        500文字以内。名前を設定しなくても投稿できます。
+      </p>
 
-            <div class="community-post-actions">
-              <span>♡ 12</span>
-              <span>返信 3</span>
-              <span>共有</span>
-            </div>
+      <button
+        type="submit"
+        class="button button-primary"
+      >
+        投稿する
+      </button>
 
-          </div>
+    </form>
 
+  </div>
 
-          <div class="community-post">
+  <!-- 公開名設定 -->
+  <div class="community-profile-panel">
 
-            <div class="community-post-user">
-              <div class="community-avatar">自</div>
+    <h3>公開名の設定（任意）</h3>
 
-              <div>
-                <strong>自然好き</strong>
-                <span>@sample002 · サンプル投稿</span>
-              </div>
-            </div>
+    <p>
+      初期設定は「匿名ユーザー」です。
+      名前を公開したい場合だけ入力してください。
+    </p>
 
-            <p class="community-post-text">
-              山形の自然や景色をもっと多くの人に
-              知ってもらえる機会があるといいな。
-            </p>
+    <form id="community-profile-form">
 
-            <div class="community-post-tags">
-              #山形 #自然 #観光
-            </div>
+      <input
+        type="text"
+        id="community-display-name"
+        maxlength="20"
+        placeholder="ニックネーム（任意）"
+      >
 
-            <div class="community-post-actions">
-              <span>♡ 8</span>
-              <span>返信 2</span>
-              <span>共有</span>
-            </div>
+      <button
+        type="submit"
+        class="button button-secondary"
+      >
+        公開名を保存
+      </button>
 
-          </div>
+      <p id="community-profile-status" role="status"></p>
 
+    </form>
 
-          <div class="community-coming-soon">
-            <span>COMMUNITY SYSTEM</span>
-            <h3>投稿・返信機能は準備中です。</h3>
-            <p>
-              アカウント登録、投稿保存、いいね、
-              返信などの機能は今後実装します。
-            </p>
-          </div>
+  </div>
 
-        </div>
+  <!-- 投稿一覧 -->
+  <div id="community-post-list"
+       aria-live="polite">
 
-      </div>
+  </div>
 
-    </section>
+</div>
+
 
 
     <!-- CHAT -->
