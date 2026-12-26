@@ -1,16 +1,13 @@
-
 /* =========================================
    YAMAGATA FUTURE PROJECT
-   COMMUNITY SYSTEM v2
+   COMMUNITY SYSTEM v3
 ========================================= */
 
-// =========================================
 // SUPABASE SETTINGS
-// =========================================
-
 const SUPABASE_URL =
   "https://crktpinmcizkgnitapxm.supabase.co";
 
+// 現在のPublishable keyをそのまま設定
 const SUPABASE_KEY =
   "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
 
@@ -21,10 +18,7 @@ const communityDB = createClient(
   SUPABASE_KEY
 );
 
-// =========================================
 // ELEMENTS
-// =========================================
-
 const statusElement =
   document.getElementById("community-status");
 
@@ -48,20 +42,14 @@ const profileStatus =
 
 let currentUser = null;
 
-// =========================================
 // STATUS
-// =========================================
-
 function setStatus(message) {
   if (statusElement) {
     statusElement.textContent = message;
   }
 }
 
-// =========================================
 // ANONYMOUS AUTHENTICATION
-// =========================================
-
 async function initializeCommunity() {
   try {
     setStatus("コミュニティに接続しています...");
@@ -97,17 +85,11 @@ async function initializeCommunity() {
 
   } catch (error) {
     console.error(error);
-
-    setStatus(
-      "接続できませんでした。設定や通信状態を確認してください。"
-    );
+    setStatus("接続できませんでした。設定や通信状態を確認してください。");
   }
 }
 
-// =========================================
 // PROFILE
-// =========================================
-
 async function loadProfile() {
   const { data, error } = await communityDB.rpc(
     "get_my_display_name"
@@ -120,18 +102,13 @@ async function loadProfile() {
   }
 }
 
-// =========================================
 // UPDATE PROFILE
-// =========================================
-
 if (profileForm) {
   profileForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!currentUser) {
-      if (profileStatus) {
-        profileStatus.textContent = "接続が完了していません。";
-      }
+      profileStatus.textContent = "接続が完了していません。";
       return;
     }
 
@@ -166,7 +143,6 @@ if (profileForm) {
 
     } catch (error) {
       console.error(error);
-
       profileStatus.textContent =
         "公開名を変更できませんでした。";
 
@@ -176,10 +152,7 @@ if (profileForm) {
   });
 }
 
-// =========================================
-// POST
-// =========================================
-
+// CREATE POST
 if (postForm) {
   postForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -229,10 +202,7 @@ if (postForm) {
   });
 }
 
-// =========================================
 // LOAD POSTS
-// =========================================
-
 async function loadPosts() {
   if (!postList) return;
 
@@ -261,7 +231,6 @@ async function loadPosts() {
 
   if (!data || data.length === 0) {
     const emptyMessage = document.createElement("p");
-
     emptyMessage.className = "community-empty";
     emptyMessage.textContent =
       "まだ投稿はありません。最初の投稿をしてみよう。";
@@ -275,10 +244,50 @@ async function loadPosts() {
   });
 }
 
-// =========================================
-// CREATE POST ELEMENT
-// =========================================
+// DELETE POST
+async function deletePost(postId, button) {
+  if (!currentUser) {
+    setStatus("接続が完了していません。");
+    return;
+  }
 
+  const confirmed = window.confirm(
+    "この投稿を削除しますか？\n削除した投稿は元に戻せません。"
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  setStatus("投稿を削除しています...");
+
+  try {
+    const { data, error } = await communityDB.rpc(
+      "delete_my_post",
+      {
+        p_post_id: postId
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data) {
+      setStatus("投稿を削除できませんでした。");
+      button.disabled = false;
+      return;
+    }
+
+    setStatus("投稿を削除しました。");
+
+    await loadPosts();
+
+  } catch (error) {
+    console.error(error);
+    setStatus("投稿の削除に失敗しました。");
+    button.disabled = false;
+  }
+}
+
+// CREATE POST ELEMENT
 function createPostElement(post) {
   const article = document.createElement("article");
   article.className = "community-post";
@@ -310,11 +319,26 @@ function createPostElement(post) {
 
   article.append(header, body);
 
+  // 本人の投稿だけ削除ボタンを表示
+  if (post.is_mine === true) {
+    const actions = document.createElement("div");
+    actions.className = "community-post-actions";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "community-delete-button";
+    deleteButton.textContent = "投稿を削除";
+
+    deleteButton.addEventListener("click", () => {
+      deletePost(post.id, deleteButton);
+    });
+
+    actions.appendChild(deleteButton);
+    article.appendChild(actions);
+  }
+
   return article;
 }
 
-// =========================================
 // START
-// =========================================
-
 initializeCommunity();
