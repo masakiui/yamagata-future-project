@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="robots" content="noindex,nofollow">
+
+  <title>パスワード再設定 | YAMAGATA FUTURE PROJECT</title>
+
+  <link rel="stylesheet" href="./css/style.css">
+
+  <style>
+    .reset-container {
+      width: min(92%, 480px);
+      margin: 100px auto;
+    }
+
+    .reset-panel {
+      background: #1B2923;
+      border: 1px solid #34473C;
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .reset-title {
+      margin-bottom: 12px;
+      font-size: 1.5rem;
+    }
+
+    .reset-description {
+      color: #AABBB0;
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    .reset-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .reset-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #F2F6F2;
+    }
+
+    .reset-input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #34473C;
+      border-radius: 8px;
+      background: #111C19;
+      color: #F2F6F2;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    .reset-button {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .reset-status {
+      margin-top: 18px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .reset-note {
+      color: #84978B;
+      font-size: 0.85rem;
+      margin-top: 20px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 640px) {
+      .reset-container {
+        margin: 60px auto;
+      }
+
+      .reset-panel {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="reset-container">
+    <section class="reset-panel">
+
+      <p class="section-label">ADMIN ACCOUNT</p>
+
+      <h1 class="reset-title">
+        パスワード再設定
+      </h1>
+
+      <p class="reset-description">
+        新しいパスワードを入力してください。
+        再設定が完了すると、管理画面へのログインに使用できます。
+      </p>
+
+      <form id="community-reset-form" class="reset-form">
+
+        <div>
+          <label class="reset-label" for="reset-password">
+            新しいパスワード
+          </label>
+
+          <input
+            type="password"
+            id="reset-password"
+            class="reset-input"
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="8文字以上"
+            required
+          >
+        </div>
+
+        <div>
+          <label class="reset-label" for="reset-password-confirm">
+            パスワード（確認用）
+          </label>
+
+          <input
+            type="password"
+            id="reset-password-confirm"
+            class="reset-input"
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="もう一度入力"
+            required
+          >
+        </div>
+
+        <button
+          type="submit"
+          id="reset-submit-button"
+          class="button button-primary reset-button"
+        >
+          パスワードを更新する
+        </button>
+
+      </form>
+
+      <p
+        id="reset-status"
+        class="reset-status"
+        role="status"
+        aria-live="polite"
+      >
+        再設定メールからアクセスしてください。
+      </p>
+
+      <p class="reset-note">
+        ※ このページは管理者アカウントのパスワード再設定専用です。
+        再設定リンクの有効期限が切れている場合は、再度メールを送信する必要があります。
+      </p>
+
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/main.js?v=2" defer></script>
+  <script src="./js/community-reset.js" defer></script>
+
+</body>
+</html>
