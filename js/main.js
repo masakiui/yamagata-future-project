@@ -171,3 +171,4 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
 });
+<script src="./js/community.js" defer></script>
