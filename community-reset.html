@@ -1,377 +1,217 @@
 
-(() => {
-  "use strict";
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  // ==========================================
-  // Supabase設定
-  // ==========================================
+  <title>パスワード再設定 | YAMAGATA COMMUNITY</title>
 
-  const SUPABASE_URL =
-    "https://crktpinmcizkgnitapxm.supabase.co";
+  <meta
+    name="description"
+    content="YAMAGATA COMMUNITYの管理者アカウントのパスワードを再設定します。"
+  >
 
-  // 現在設定しているPublishable keyをそのまま残す
-  const SUPABASE_KEY = "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
+  <meta name="theme-color" content="#111C19">
 
-  // 管理画面と共通の認証ストレージ
-  const AUTH_STORAGE_KEY =
-    "yamagata-community-admin-auth";
+  <link rel="stylesheet" href="./css/style.css">
 
-  // ==========================================
-  // DOM
-  // ==========================================
-
-  const form = document.getElementById("community-reset-form");
-  const passwordInput = document.getElementById("reset-password");
-  const confirmInput = document.getElementById("reset-password-confirm");
-  const submitButton = document.getElementById("reset-submit-button");
-  const status = document.getElementById("reset-status");
-
-  if (!form || !passwordInput || !confirmInput ||
-      !submitButton || !status) {
-    console.error("Reset page elements not found.");
-    return;
-  }
-
-  function showStatus(message, type = "info") {
-    status.textContent = message;
-
-    status.style.color =
-      type === "error" ? "#FF9999" :
-      type === "success" ? "#C4D9B9" :
-      "#AABBB0";
-  }
-
-  function setFormEnabled(enabled) {
-    passwordInput.disabled = !enabled;
-    confirmInput.disabled = !enabled;
-    submitButton.disabled = !enabled;
-    submitButton.style.opacity = enabled ? "1" : "0.6";
-  }
-
-  // ==========================================
-  // Supabase初期化
-  // ==========================================
-
-  if (!window.supabase ||
-      typeof window.supabase.createClient !== "function") {
-    showStatus(
-      "Supabaseの読み込みに失敗しました。",
-      "error"
-    );
-    return;
-  }
-
-  if (!SUPABASE_KEY ||
-      SUPABASE_KEY === "ここに現在のPublishable key") {
-    showStatus(
-      "SupabaseのPublishable keyが設定されていません。",
-      "error"
-    );
-    return;
-  }
-
-  const supabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-      auth: {
-        storageKey: AUTH_STORAGE_KEY,
-        persistSession: true,
-        autoRefreshToken: true,
-
-        // URLの認証情報はこのファイルで処理する
-        detectSessionInUrl: false,
-
-        flowType: "pkce"
-      }
-    }
-  );
-
-  // ==========================================
-  // 認証状態
-  // ==========================================
-
-  let recoveryReady = false;
-  let isUpdating = false;
-
-  // ==========================================
-  // URL認証情報の処理
-  // ==========================================
-
-  async function processRecoveryUrl() {
-    setFormEnabled(false);
-
-    showStatus("再設定リンクを確認しています...");
-
-    try {
-      const url = new URL(window.location.href);
-
-      const queryError =
-        url.searchParams.get("error_description") ||
-        url.searchParams.get("error");
-
-      if (queryError) {
-        throw new Error(
-          "再設定リンクが無効、または期限切れです。"
-        );
-      }
-
-      // ----------------------------------------
-      // 方式1：PKCE（?code=...）
-      // ----------------------------------------
-
-      const code = url.searchParams.get("code");
-
-      if (code) {
-        const { data, error } =
-          await supabase.auth.exchangeCodeForSession(code);
-
-        if (error) {
-          throw error;
-        }
-
-        if (!data.session || !data.user) {
-          throw new Error(
-            "認証セッションを取得できませんでした。"
-          );
-        }
-
-        recoveryReady = true;
-
-        // 認証コードをURLから除去
-        window.history.replaceState(
-          {},
-          document.title,
-          url.pathname
-        );
-
-        enablePasswordForm();
-        return;
-      }
-
-      // ----------------------------------------
-      // 方式2：従来のトークン方式（#...）
-      // ----------------------------------------
-
-      const hashParams = new URLSearchParams(
-        url.hash.substring(1)
-      );
-
-      const tokenError =
-        hashParams.get("error_description") ||
-        hashParams.get("error");
-
-      if (tokenError) {
-        throw new Error(
-          "再設定リンクが無効、または期限切れです。"
-        );
-      }
-
-      const accessToken = hashParams.get("access_token");
-      const refreshToken = hashParams.get("refresh_token");
-      const tokenType = hashParams.get("type");
-
-      if (
-        accessToken &&
-        refreshToken &&
-        tokenType === "recovery"
-      ) {
-        const { data, error } =
-          await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken
-          });
-
-        if (error) {
-          throw error;
-        }
-
-        if (!data.session || !data.user) {
-          throw new Error(
-            "認証セッションを取得できませんでした。"
-          );
-        }
-
-        recoveryReady = true;
-
-        // トークンをURLから除去
-        window.history.replaceState(
-          {},
-          document.title,
-          url.pathname
-        );
-
-        enablePasswordForm();
-        return;
-      }
-
-      throw new Error(
-        "再設定用の認証情報が見つかりません。メール内のリンクからアクセスしてください。"
-      );
-
-    } catch (error) {
-      console.error("Recovery authentication error:", error);
-
-      recoveryReady = false;
-
-      setFormEnabled(false);
-
-      showStatus(
-        error.message ||
-        "認証に失敗しました。再設定リンクを確認してください。",
-        "error"
-      );
-    }
-  }
-
-  // ==========================================
-  // 認証成功
-  // ==========================================
-
-  function enablePasswordForm() {
-    recoveryReady = true;
-
-    setFormEnabled(true);
-
-    showStatus(
-      "認証に成功しました。新しいパスワードを入力してください。",
-      "success"
-    );
-  }
-
-  // ==========================================
-  // パスワード更新
-  // ==========================================
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (isUpdating) return;
-
-    if (!recoveryReady) {
-      showStatus(
-        "再設定用の認証が完了していません。",
-        "error"
-      );
-      return;
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #111C19;
+      color: #F2F6F2;
+      font-family: "Noto Sans JP", sans-serif;
     }
 
-    const password = passwordInput.value;
-    const confirmPassword = confirmInput.value;
-
-    if (password.length < 8) {
-      showStatus(
-        "パスワードは8文字以上にしてください。",
-        "error"
-      );
-      return;
+    .reset-container {
+      width: min(100% - 32px, 460px);
+      margin: 0 auto;
+      padding: 72px 0;
     }
 
-    if (password !== confirmPassword) {
-      showStatus(
-        "2つのパスワードが一致していません。",
-        "error"
-      );
-      return;
+    .reset-card {
+      padding: 32px 24px;
+      background: #1B2923;
+      border: 1px solid #34473C;
+      border-radius: 16px;
     }
 
-    isUpdating = true;
-    setFormEnabled(false);
-
-    submitButton.textContent = "更新しています...";
-
-    try {
-      // 更新直前にもセッションを確認
-      const {
-        data: { session },
-        error: sessionError
-      } = await supabase.auth.getSession();
-
-      if (sessionError) {
-        throw sessionError;
-      }
-
-      if (!session) {
-        throw new Error(
-          "認証セッションが失効しました。"
-        );
-      }
-
-      const { data, error } =
-        await supabase.auth.updateUser({
-          password: password
-        });
-
-      if (error) {
-        throw error;
-      }
-
-      if (!data.user) {
-        throw new Error(
-          "ユーザー情報を確認できませんでした。"
-        );
-      }
-
-      passwordInput.value = "";
-      confirmInput.value = "";
-
-      recoveryReady = false;
-
-      showStatus(
-        "パスワードを更新しました。管理画面から新しいパスワードでログインしてください。",
-        "success"
-      );
-
-      submitButton.textContent = "更新完了";
-
-      // 管理画面へのリンク
-      const loginLink = document.createElement("a");
-
-      loginLink.href = "./community-admin.html";
-      loginLink.textContent = "管理画面へ戻る";
-      loginLink.className = "button button-primary";
-      loginLink.style.display = "inline-block";
-      loginLink.style.marginTop = "20px";
-
-      status.appendChild(
-        document.createElement("br")
-      );
-
-      status.appendChild(loginLink);
-
-    } catch (error) {
-      console.error("Password update error:", error);
-
-      showStatus(
-        error.message ||
-        "パスワードの更新に失敗しました。",
-        "error"
-      );
-
-      setFormEnabled(true);
-
-      submitButton.textContent =
-        "パスワードを更新する";
-
-    } finally {
-      isUpdating = false;
+    .reset-title {
+      margin: 0 0 12px;
+      font-size: 24px;
+      text-align: center;
     }
-  });
 
-  // ==========================================
-  // Supabase認証イベント
-  // ==========================================
-
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY" && session) {
-      enablePasswordForm();
+    .reset-description {
+      margin: 0 0 28px;
+      color: #AABBB0;
+      font-size: 14px;
+      line-height: 1.8;
     }
-  });
 
-  // ==========================================
-  // 起動
-  // ==========================================
+    .reset-label {
+      display: block;
+      margin: 18px 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
 
-  processRecoveryUrl();
+    .reset-input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px 14px;
+      color: #F2F6F2;
+      background: #111C19;
+      border: 1px solid #52665A;
+      border-radius: 8px;
+      font-size: 16px;
+    }
 
-})();
+    .reset-input:focus {
+      outline: 2px solid #6B9872;
+      outline-offset: 2px;
+    }
+
+    .reset-button {
+      width: 100%;
+      margin-top: 26px;
+      padding: 14px;
+      color: #111C19;
+      background: #C4D9B9;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reset-button:hover {
+      opacity: 0.9;
+    }
+
+    .reset-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .reset-status {
+      margin-top: 20px;
+      padding: 12px;
+      color: #C4D9B9;
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .reset-back {
+      display: block;
+      margin-top: 24px;
+      color: #AABBB0;
+      text-align: center;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+
+    .reset-note {
+      margin-top: 24px;
+      color: #84978B;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="reset-container">
+
+    <section class="reset-card">
+
+      <h1 class="reset-title">
+        パスワード再設定
+      </h1>
+
+      <p class="reset-description">
+        管理者アカウントの新しいパスワードを設定します。
+        メールに記載された再設定リンクから、このページを開いてください。
+      </p>
+
+      <form id="community-reset-form">
+
+        <label
+          class="reset-label"
+          for="reset-password"
+        >
+          新しいパスワード
+        </label>
+
+        <input
+          id="reset-password"
+          class="reset-input"
+          type="password"
+          autocomplete="new-password"
+          placeholder="8文字以上"
+          minlength="8"
+          required
+        >
+
+        <label
+          class="reset-label"
+          for="reset-password-confirm"
+        >
+          新しいパスワード（確認）
+        </label>
+
+        <input
+          id="reset-password-confirm"
+          class="reset-input"
+          type="password"
+          autocomplete="new-password"
+          placeholder="もう一度入力してください"
+          minlength="8"
+          required
+        >
+
+        <button
+          id="reset-submit-button"
+          class="reset-button"
+          type="submit"
+        >
+          パスワードを更新する
+        </button>
+
+        <p
+          id="reset-status"
+          class="reset-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+      <a
+        class="reset-back"
+        href="./community.html"
+      >
+        COMMUNITYに戻る
+      </a>
+
+      <p class="reset-note">
+        ※ このページは管理者アカウントのパスワード再設定専用です。<br>
+        ※ 再設定用のメールリンクには有効期限があります。
+      </p>
+
+    </section>
+
+  </main>
+
+  <!-- Supabase JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- パスワード再設定処理 -->
+  <script src="./js/community-reset.js?v=4"></script>
+
+</body>
+</html>
