@@ -10,7 +10,7 @@
     "https://crktpinmcizkgnitapxm.supabase.co";
 
   // community.js に設定済みのPublishable keyをコピーする
-  const SUPABASE_KEY = "ここにPublishable keyを設定";
+  const SUPABASE_KEY = "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
 
   // 管理画面と同じ認証ストレージを使用する
   const AUTH_STORAGE_KEY = "yamagata-community-admin-auth";
