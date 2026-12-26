@@ -288,6 +288,106 @@ async function deletePost(postId, button) {
 }
 
 // =========================================
+// REPORT CONTENT
+// =========================================
+
+async function reportContent(targetType, targetId, button) {
+  if (!currentUser) {
+    setStatus("接続が完了していません。");
+    return;
+  }
+
+  const reasonText = [
+    "通報理由を番号で選んでください。\n",
+    "1：誹謗中傷・嫌がらせ",
+    "2：個人情報の公開",
+    "3：スパム・迷惑行為",
+    "4：なりすまし",
+    "5：著作権・権利侵害",
+    "6：その他"
+  ].join("\n");
+
+  const selected = window.prompt(reasonText);
+
+  if (selected === null) return;
+
+  const reasons = {
+    "1": "harassment",
+    "2": "personal_info",
+    "3": "spam",
+    "4": "impersonation",
+    "5": "copyright",
+    "6": "other"
+  };
+
+  const reason = reasons[selected.trim()];
+
+  if (!reason) {
+    window.alert("1〜6の番号を入力してください。");
+    return;
+  }
+
+  const details = window.prompt(
+    "通報内容の詳細があれば入力してください（500文字以内）。\n不要なら空欄のままで構いません。"
+  );
+
+  if (details === null) return;
+
+  if (details.length > 500) {
+    window.alert("詳細は500文字以内にしてください。");
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    const { error } = await communityDB.rpc(
+      "submit_content_report",
+      {
+        p_target_type: targetType,
+        p_target_id: targetId,
+        p_reason: reason,
+        p_details: details.trim() || null
+      }
+    );
+
+    if (error) throw error;
+
+    window.alert("通報を受け付けました。ご協力ありがとうございます。");
+
+  } catch (error) {
+    console.error(error);
+
+    if (
+      error.message &&
+      error.message.includes("すでに通報")
+    ) {
+      window.alert("この内容はすでに通報しています。");
+    } else {
+      window.alert("通報に失敗しました。時間をおいて再度お試しください。");
+    }
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// 通報ボタンを作成
+function createReportButton(targetType, targetId) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "button button-secondary";
+  button.textContent = "通報";
+
+  button.addEventListener("click", () => {
+    reportContent(targetType, targetId, button);
+  });
+
+  return button;
+}
+
+// =========================================
 // REPLIES
 // =========================================
 
@@ -333,7 +433,12 @@ async function loadReplies(postId, listElement) {
       body.textContent = reply.body;
 
       item.append(name, date, body);
-
+// 自分以外の返信を通報
+if (reply.is_mine !== true) {
+  item.appendChild(
+    createReportButton("reply", reply.id)
+  );
+}
       if (reply.is_mine === true) {
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
@@ -502,7 +607,12 @@ function createPostElement(post) {
 
     actions.appendChild(deleteButton);
   }
-
+// 通報ボタン
+if (post.is_mine !== true) {
+  actions.appendChild(
+    createReportButton("post", post.id)
+  );
+}
   // 返信表示ボタン
   const replyButton = document.createElement("button");
 
