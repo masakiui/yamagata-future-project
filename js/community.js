@@ -1,16 +1,18 @@
 
 /* =========================================
    YAMAGATA FUTURE PROJECT
-   COMMUNITY SYSTEM v1
+   COMMUNITY SYSTEM v2
 ========================================= */
 
 // =========================================
 // SUPABASE SETTINGS
 // =========================================
 
-// Supabaseの Project URL と Publishable key を設定する
-const SUPABASE_URL = "ここにProject URL";
-const SUPABASE_KEY = "ここにPublishable key";
+const SUPABASE_URL =
+  "https://crktpinmcizkgnitapxm.supabase.co";
+
+const SUPABASE_KEY =
+  "ここにPublishable key";
 
 const { createClient } = window.supabase;
 
@@ -84,6 +86,10 @@ async function initializeCommunity() {
       currentUser = data.user;
     }
 
+    if (!currentUser) {
+      throw new Error("ユーザー情報を取得できませんでした。");
+    }
+
     await loadProfile();
     await loadPosts();
 
@@ -103,129 +109,159 @@ async function initializeCommunity() {
 // =========================================
 
 async function loadProfile() {
-  const { data, error } = await communityDB
-    .from("profiles")
-    .select("display_name")
-    .eq("id", currentUser.id)
-    .single();
+  const { data, error } = await communityDB.rpc(
+    "get_my_display_name"
+  );
 
   if (error) throw error;
 
-  nameInput.value = data.display_name || "";
+  if (nameInput) {
+    nameInput.value = data || "";
+  }
 }
 
-function getDisplayName(name) {
-  return name || "匿名ユーザー";
+// =========================================
+// UPDATE PROFILE
+// =========================================
+
+if (profileForm) {
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser) {
+      if (profileStatus) {
+        profileStatus.textContent = "接続が完了していません。";
+      }
+      return;
+    }
+
+    const displayName = nameInput.value.trim();
+
+    if (displayName.length > 20) {
+      profileStatus.textContent =
+        "公開名は20文字以内にしてください。";
+      return;
+    }
+
+    const button =
+      profileForm.querySelector("button[type='submit']");
+
+    if (button) button.disabled = true;
+
+    try {
+      const { error } = await communityDB.rpc(
+        "set_my_display_name",
+        {
+          p_display_name: displayName || null
+        }
+      );
+
+      if (error) throw error;
+
+      profileStatus.textContent = displayName
+        ? "公開名を保存しました。"
+        : "匿名ユーザーに戻しました。";
+
+      await loadPosts();
+
+    } catch (error) {
+      console.error(error);
+
+      profileStatus.textContent =
+        "公開名を変更できませんでした。";
+
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
 }
-
-// ニックネーム設定・変更・解除
-profileForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const displayName = nameInput.value.trim();
-
-  if (displayName.length > 20) {
-    profileStatus.textContent =
-      "ニックネームは20文字以内にしてください。";
-    return;
-  }
-
-  const { error } = await communityDB
-    .from("profiles")
-    .update({
-      display_name: displayName || null,
-      updated_at: new Date().toISOString()
-    })
-    .eq("id", currentUser.id);
-
-  if (error) {
-    console.error(error);
-    profileStatus.textContent =
-      "プロフィールを更新できませんでした。";
-    return;
-  }
-
-  profileStatus.textContent = displayName
-    ? "公開名を変更しました。"
-    : "匿名表示に戻しました。";
-
-  await loadPosts();
-});
 
 // =========================================
 // POST
 // =========================================
 
-postForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+if (postForm) {
+  postForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  if (!currentUser) {
-    setStatus("接続が完了していません。");
-    return;
-  }
+    if (!currentUser) {
+      setStatus("接続が完了していません。");
+      return;
+    }
 
-  const body = postInput.value.trim();
+    const body = postInput.value.trim();
 
-  if (!body || body.length > 500) {
-    setStatus("投稿は1〜500文字で入力してください。");
-    return;
-  }
+    if (!body || body.length > 500) {
+      setStatus("投稿は1〜500文字で入力してください。");
+      return;
+    }
 
-  const submitButton =
-    postForm.querySelector("button[type='submit']");
+    const button =
+      postForm.querySelector("button[type='submit']");
 
-  submitButton.disabled = true;
-  setStatus("投稿しています...");
+    if (button) button.disabled = true;
 
-  try {
-    const { error } = await communityDB
-      .from("posts")
-      .insert({
-        user_id: currentUser.id,
-        body: body
-      });
+    setStatus("投稿しています...");
 
-    if (error) throw error;
+    try {
+      const { error } = await communityDB
+        .from("posts")
+        .insert({
+          user_id: currentUser.id,
+          body: body
+        });
 
-    postInput.value = "";
+      if (error) throw error;
 
-    setStatus("投稿しました。");
+      postInput.value = "";
 
-    await loadPosts();
+      setStatus("投稿しました。");
 
-  } catch (error) {
-    console.error(error);
-    setStatus("投稿に失敗しました。");
-  } finally {
-    submitButton.disabled = false;
-  }
-});
+      await loadPosts();
+
+    } catch (error) {
+      console.error(error);
+      setStatus("投稿に失敗しました。");
+
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+}
 
 // =========================================
 // LOAD POSTS
 // =========================================
 
 async function loadPosts() {
-  const { data, error } = await communityDB
-    .from("posts")
-    .select(`
-      id,
-      user_id,
-      body,
-      created_at,
-      profiles (
-        display_name
-      )
-    `)
-    .order("created_at", { ascending: false })
-    .limit(50);
-
-  if (error) throw error;
+  if (!postList) return;
 
   postList.replaceChildren();
 
+  const loading = document.createElement("p");
+  loading.textContent = "投稿を読み込んでいます...";
+  postList.appendChild(loading);
+
+  const { data, error } = await communityDB.rpc(
+    "get_community_posts"
+  );
+
+  postList.replaceChildren();
+
+  if (error) {
+    console.error(error);
+
+    const errorMessage = document.createElement("p");
+    errorMessage.textContent =
+      "投稿を取得できませんでした。";
+
+    postList.appendChild(errorMessage);
+    return;
+  }
+
   if (!data || data.length === 0) {
     const emptyMessage = document.createElement("p");
+
     emptyMessage.className = "community-empty";
     emptyMessage.textContent =
       "まだ投稿はありません。最初の投稿をしてみよう。";
@@ -257,9 +293,8 @@ function createPostElement(post) {
   const userInfo = document.createElement("div");
 
   const name = document.createElement("strong");
-  name.textContent = getDisplayName(
-    post.profiles?.display_name
-  );
+  name.textContent =
+    post.display_name || "匿名ユーザー";
 
   const date = document.createElement("span");
   date.textContent = new Date(
@@ -274,35 +309,6 @@ function createPostElement(post) {
   body.textContent = post.body;
 
   article.append(header, body);
-
-  // 自分の投稿だけ削除できる
-  if (currentUser && post.user_id === currentUser.id) {
-    const actions = document.createElement("div");
-    actions.className = "community-post-actions";
-
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.textContent = "自分の投稿を削除";
-    deleteButton.addEventListener("click", async () => {
-      if (!confirm("この投稿を削除しますか？")) return;
-
-      const { error } = await communityDB
-        .from("posts")
-        .delete()
-        .eq("id", post.id)
-        .eq("user_id", currentUser.id);
-
-      if (error) {
-        alert("削除できませんでした。");
-        return;
-      }
-
-      await loadPosts();
-    });
-
-    actions.appendChild(deleteButton);
-    article.appendChild(actions);
-  }
 
   return article;
 }
