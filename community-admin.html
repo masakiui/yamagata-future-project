@@ -1,1 +1,334 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111C19">
+
+  <title>運営管理 | YAMAGATA FUTURE PROJECT</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="./css/style.css">
+
+  <style>
+    .admin-main {
+      min-height: 75vh;
+      padding: 70px 20px;
+    }
+
+    .admin-container {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .admin-heading {
+      margin-bottom: 35px;
+    }
+
+    .admin-label {
+      color: #AABBB0;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+    }
+
+    .admin-heading h1 {
+      margin: 10px 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+    }
+
+    .admin-panel {
+      padding: 28px;
+      margin-bottom: 25px;
+      background: #1B2923;
+      border: 1px solid #34473C;
+      border-radius: 12px;
+    }
+
+    .admin-panel h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+    }
+
+    .admin-form {
+      display: grid;
+      gap: 16px;
+      max-width: 500px;
+    }
+
+    .admin-form label {
+      display: grid;
+      gap: 7px;
+      color: #AABBB0;
+      font-size: 0.9rem;
+    }
+
+    .admin-form input,
+    .admin-report select {
+      width: 100%;
+      padding: 13px;
+      color: #F2F6F2;
+      background: #111C19;
+      border: 1px solid #34473C;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .admin-form input:focus,
+    .admin-report select:focus {
+      outline: 2px solid #6B9872;
+      outline-offset: 2px;
+    }
+
+    .admin-status {
+      min-height: 1.5em;
+      color: #C4D9B9;
+      font-size: 0.9rem;
+    }
+
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .admin-report {
+      padding: 22px;
+      margin-bottom: 18px;
+      background: #111C19;
+      border: 1px solid #34473C;
+      border-radius: 9px;
+    }
+
+    .admin-report h3 {
+      margin: 12px 0;
+      font-size: 1.05rem;
+    }
+
+    .admin-report p {
+      overflow-wrap: anywhere;
+      line-height: 1.8;
+    }
+
+    .admin-report-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: #AABBB0;
+      font-size: 0.82rem;
+    }
+
+    .admin-report-content {
+      padding: 14px;
+      background: #1B2923;
+      border-radius: 6px;
+    }
+
+    .admin-report-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .admin-report-actions select {
+      max-width: 220px;
+    }
+
+    .admin-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .admin-main {
+        padding: 45px 15px;
+      }
+
+      .admin-panel {
+        padding: 20px;
+      }
+
+      .admin-report-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .admin-report-actions select {
+        max-width: none;
+      }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/main.js?v=2" defer></script>
+  <script src="./js/community-admin.js" defer></script>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+
+      <a href="./index.html" class="site-logo">
+        YAMAGATA <span>FUTURE</span>
+      </a>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="global-nav"
+        aria-label="メニューを開く"
+      >
+        MENU
+      </button>
+
+      <nav class="global-nav" id="global-nav">
+        <a href="./index.html">HOME</a>
+        <a href="./community.html">COMMUNITY</a>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <div class="admin-container">
+
+      <!-- TITLE -->
+      <div class="admin-heading">
+        <p class="admin-label">YAMAGATA FUTURE PROJECT</p>
+        <h1>運営管理画面</h1>
+        <p>COMMUNITY ADMINISTRATION</p>
+      </div>
+
+      <!-- LOGIN -->
+      <section id="admin-login-section" class="admin-panel">
+
+        <h2>管理者ログイン</h2>
+
+        <p>
+          運営管理者アカウントでログインしてください。
+        </p>
+
+        <form id="admin-login-form" class="admin-form">
+
+          <label>
+            メールアドレス
+            <input
+              type="email"
+              id="admin-email"
+              autocomplete="username"
+              required
+            >
+          </label>
+
+          <label>
+            パスワード
+            <input
+              type="password"
+              id="admin-password"
+              autocomplete="current-password"
+              required
+            >
+          </label>
+
+          <button
+            type="submit"
+            class="button button-primary"
+            id="admin-login-button"
+          >
+            ログイン
+          </button>
+
+        </form>
+
+        <p
+          id="admin-login-status"
+          class="admin-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </section>
+
+      <!-- ADMIN DASHBOARD -->
+      <section
+        id="admin-dashboard-section"
+        class="admin-hidden"
+      >
+
+        <div class="admin-panel">
+
+          <div class="admin-toolbar">
+            <div>
+              <h2>通報管理</h2>
+              <p>利用者から届いた通報を確認・対応します。</p>
+            </div>
+
+            <button
+              type="button"
+              class="button button-secondary"
+              id="admin-logout-button"
+            >
+              ログアウト
+            </button>
+          </div>
+
+          <p
+            id="admin-status"
+            class="admin-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+          <div id="admin-report-list">
+            <p>通報データを読み込んでいます...</p>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+
+      <div class="footer-logo">
+        YAMAGATA FUTURE PROJECT
+      </div>
+
+      <p class="footer-description">
+        山形の未来を、一緒に創る。
+      </p>
+
+      <p class="footer-copy">
+        © YAMAGATA FUTURE PROJECT
+      </p>
+
+    </div>
+  </footer>
+
+</body>
+</html>
+
