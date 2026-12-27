@@ -1,15 +1,19 @@
 
 /* =========================================
    YAMAGATA FUTURE PROJECT
-   COMMUNITY SYSTEM v6
+   COMMUNITY SYSTEM v7
 ========================================= */
 
+// =========================================
 // SUPABASE SETTINGS
+// =========================================
+
 const SUPABASE_URL =
   "https://crktpinmcizkgnitapxm.supabase.co";
 
+// 現在のPublishable Keyを設定
 const SUPABASE_KEY =
-  "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
+  "ここに現在のPublishable Keyを貼り付け";
 
 const { createClient } = window.supabase;
 
@@ -18,7 +22,10 @@ const communityDB = createClient(
   SUPABASE_KEY
 );
 
+// =========================================
 // ELEMENTS
+// =========================================
+
 const statusElement =
   document.getElementById("community-status");
 
@@ -41,7 +48,6 @@ const profileStatus =
   document.getElementById("community-profile-status");
 
 let currentUser = null;
-let communityInitializing = false;
 
 // =========================================
 // STATUS
@@ -58,10 +64,6 @@ function setStatus(message) {
 // =========================================
 
 async function initializeCommunity() {
-  if (communityInitializing) return;
-
-  communityInitializing = true;
-
   try {
     setStatus("コミュニティに接続しています...");
 
@@ -94,22 +96,14 @@ async function initializeCommunity() {
     await loadProfile();
     await loadPosts();
 
-    setStatus(
-      "匿名で参加しています。投稿できます。"
-    );
+    setStatus("匿名で参加しています。投稿できます。");
 
   } catch (error) {
-    console.error(
-      "COMMUNITY初期化エラー:",
-      error
-    );
+    console.error("COMMUNITY初期化エラー:", error);
 
     setStatus(
       "接続できませんでした。設定や通信状態を確認してください。"
     );
-
-  } finally {
-    communityInitializing = false;
   }
 }
 
@@ -134,74 +128,56 @@ async function loadProfile() {
 // =========================================
 
 if (profileForm) {
-  profileForm.addEventListener(
-    "submit",
-    async (event) => {
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-      event.preventDefault();
-
-      if (!currentUser) {
-        if (profileStatus) {
-          profileStatus.textContent =
-            "接続が完了していません。";
-        }
-
-        return;
-      }
-
-      const displayName =
-        nameInput.value.trim();
-
-      if (displayName.length > 20) {
+    if (!currentUser) {
+      if (profileStatus) {
         profileStatus.textContent =
-          "公開名は20文字以内にしてください。";
-
-        return;
+          "接続が完了していません。";
       }
-
-      const button =
-        profileForm.querySelector(
-          "button[type='submit']"
-        );
-
-      if (button) {
-        button.disabled = true;
-      }
-
-      try {
-        const { error } = await communityDB.rpc(
-          "set_my_display_name",
-          {
-            p_display_name:
-              displayName || null
-          }
-        );
-
-        if (error) throw error;
-
-        profileStatus.textContent =
-          displayName
-            ? "公開名を保存しました。"
-            : "匿名ユーザーに戻しました。";
-
-        await loadPosts();
-
-      } catch (error) {
-        console.error(
-          "公開名更新エラー:",
-          error
-        );
-
-        profileStatus.textContent =
-          "公開名を変更できませんでした。";
-
-      } finally {
-        if (button) {
-          button.disabled = false;
-        }
-      }
+      return;
     }
-  );
+
+    const displayName = nameInput.value.trim();
+
+    if (displayName.length > 20) {
+      profileStatus.textContent =
+        "公開名は20文字以内にしてください。";
+      return;
+    }
+
+    const button =
+      profileForm.querySelector("button[type='submit']");
+
+    if (button) button.disabled = true;
+
+    try {
+      const { error } = await communityDB.rpc(
+        "set_my_display_name",
+        {
+          p_display_name: displayName || null
+        }
+      );
+
+      if (error) throw error;
+
+      profileStatus.textContent = displayName
+        ? "公開名を保存しました。"
+        : "匿名ユーザーに戻しました。";
+
+      await loadPosts();
+
+    } catch (error) {
+      console.error("公開名更新エラー:", error);
+
+      profileStatus.textContent =
+        "公開名を変更できませんでした。";
+
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
 }
 
 // =========================================
@@ -209,85 +185,64 @@ if (profileForm) {
 // =========================================
 
 if (postForm) {
-  postForm.addEventListener(
-    "submit",
-    async (event) => {
+  postForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-      event.preventDefault();
-
-      if (!currentUser) {
-        setStatus(
-          "接続が完了していません。"
-        );
-
-        return;
-      }
-
-      const body =
-        postInput.value.trim();
-
-      if (!body || body.length > 500) {
-        setStatus(
-          "投稿は1〜500文字で入力してください。"
-        );
-
-        return;
-      }
-
-      const button =
-        postForm.querySelector(
-          "button[type='submit']"
-        );
-
-      if (button) {
-        button.disabled = true;
-      }
-
-      setStatus("投稿しています...");
-
-      try {
-        const { error } = await communityDB.rpc(
-          "create_community_post",
-          {
-            p_body: body
-          }
-        );
-
-        if (error) throw error;
-
-        postInput.value = "";
-
-        setStatus("投稿しました。");
-
-        await loadPosts();
-
-      } catch (error) {
-        console.error(
-          "投稿エラー詳細:",
-          error
-        );
-
-        if (
-          error.message &&
-          error.message.includes("投稿制限中です")
-        ) {
-          setStatus(
-            "投稿制限中です。10分間に投稿できるのは最大5回です。時間をおいて再度お試しください。"
-          );
-
-        } else {
-          setStatus(
-            "投稿に失敗しました。時間をおいて再度お試しください。"
-          );
-        }
-
-      } finally {
-        if (button) {
-          button.disabled = false;
-        }
-      }
+    if (!currentUser) {
+      setStatus("接続が完了していません。");
+      return;
     }
-  );
+
+    const body = postInput.value.trim();
+
+    if (!body || body.length > 500) {
+      setStatus("投稿は1〜500文字で入力してください。");
+      return;
+    }
+
+    const button =
+      postForm.querySelector("button[type='submit']");
+
+    if (button) button.disabled = true;
+
+    setStatus("投稿しています...");
+
+    try {
+      const { error } = await communityDB.rpc(
+        "create_community_post",
+        {
+          p_body: body
+        }
+      );
+
+      if (error) throw error;
+
+      postInput.value = "";
+
+      setStatus("投稿しました。");
+
+      await loadPosts();
+
+    } catch (error) {
+      console.error("投稿エラー詳細:", error);
+
+      if (
+        error.message &&
+        error.message.includes("投稿制限中です")
+      ) {
+        setStatus(
+          "投稿制限中です。10分間に投稿できるのは最大5回です。時間をおいて再度お試しください。"
+        );
+      } else {
+        setStatus(
+          "投稿に失敗しました。時間をおいて再度お試しください。"
+        );
+      }
+
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
 }
 
 // =========================================
@@ -295,64 +250,37 @@ if (postForm) {
 // =========================================
 
 async function loadPosts() {
-  if (!postList) return false;
-
-  const loading =
-    document.createElement("p");
-
-  loading.textContent =
-    "投稿を読み込んでいます...";
-
-  // 初回表示時だけ読み込み表示を出す
-  if (postList.children.length === 0) {
-    postList.replaceChildren(loading);
-  }
+  if (!postList) return;
 
   try {
-    const { data, error } =
-      await communityDB.rpc(
-        "get_community_posts"
-      );
+    const { data, error } = await communityDB.rpc(
+      "get_community_posts"
+    );
 
     if (error) throw error;
 
-    const fragment =
-      document.createDocumentFragment();
+    postList.replaceChildren();
 
     if (!data || data.length === 0) {
-      const emptyMessage =
-        document.createElement("p");
+      const emptyMessage = document.createElement("p");
 
-      emptyMessage.className =
-        "community-empty";
-
+      emptyMessage.className = "community-empty";
       emptyMessage.textContent =
         "まだ投稿はありません。最初の投稿をしてみよう。";
 
-      fragment.appendChild(emptyMessage);
-
-    } else {
-      data.forEach((post) => {
-        fragment.appendChild(
-          createPostElement(post)
-        );
-      });
+      postList.appendChild(emptyMessage);
+      return;
     }
 
-    postList.replaceChildren(fragment);
-
-    return true;
+    data.forEach((post) => {
+      postList.appendChild(createPostElement(post));
+    });
 
   } catch (error) {
-    console.error(
-      "投稿読み込みエラー:",
-      error
-    );
+    console.error("投稿読み込みエラー:", error);
 
-    // 既存の投稿表示は維持する
-    if (postList.children.length === 0) {
-      const errorMessage =
-        document.createElement("p");
+    if (!postList.hasChildNodes()) {
+      const errorMessage = document.createElement("p");
 
       errorMessage.textContent =
         "投稿を取得できませんでした。";
@@ -360,7 +288,7 @@ async function loadPosts() {
       postList.appendChild(errorMessage);
     }
 
-    return false;
+    setStatus("投稿の読み込みに失敗しました。");
   }
 }
 
@@ -370,10 +298,7 @@ async function loadPosts() {
 
 async function deletePost(postId, button) {
   if (!currentUser) {
-    setStatus(
-      "接続が完了していません。"
-    );
-
+    setStatus("接続が完了していません。");
     return;
   }
 
@@ -384,25 +309,20 @@ async function deletePost(postId, button) {
   if (!confirmed) return;
 
   button.disabled = true;
-
   setStatus("投稿を削除しています...");
 
   try {
-    const { data, error } =
-      await communityDB.rpc(
-        "delete_my_post",
-        {
-          p_post_id: postId
-        }
-      );
+    const { data, error } = await communityDB.rpc(
+      "delete_my_post",
+      {
+        p_post_id: postId
+      }
+    );
 
     if (error) throw error;
 
     if (!data) {
-      setStatus(
-        "投稿を削除できませんでした。"
-      );
-
+      setStatus("投稿を削除できませんでした。");
       return;
     }
 
@@ -411,14 +331,9 @@ async function deletePost(postId, button) {
     await loadPosts();
 
   } catch (error) {
-    console.error(
-      "投稿削除エラー:",
-      error
-    );
+    console.error("投稿削除エラー:", error);
 
-    setStatus(
-      "投稿の削除に失敗しました。"
-    );
+    setStatus("投稿の削除に失敗しました。");
 
   } finally {
     button.disabled = false;
@@ -435,14 +350,10 @@ async function savePostEdit(
   saveButton,
   cancelButton
 ) {
-  const body =
-    textarea.value.trim();
+  const body = textarea.value.trim();
 
   if (!body || body.length > 500) {
-    setStatus(
-      "投稿は1〜500文字で入力してください。"
-    );
-
+    setStatus("投稿は1〜500文字で入力してください。");
     return;
   }
 
@@ -452,21 +363,18 @@ async function savePostEdit(
   setStatus("投稿を更新しています...");
 
   try {
-    const { data, error } =
-      await communityDB.rpc(
-        "edit_my_post",
-        {
-          p_post_id: postId,
-          p_body: body
-        }
-      );
+    const { data, error } = await communityDB.rpc(
+      "edit_my_post",
+      {
+        p_post_id: postId,
+        p_body: body
+      }
+    );
 
     if (error) throw error;
 
     if (data !== true) {
-      throw new Error(
-        "投稿を更新できませんでした。"
-      );
+      throw new Error("投稿を更新できませんでした。");
     }
 
     setStatus("投稿を編集しました。");
@@ -474,14 +382,9 @@ async function savePostEdit(
     await loadPosts();
 
   } catch (error) {
-    console.error(
-      "投稿編集エラー:",
-      error
-    );
+    console.error("投稿編集エラー:", error);
 
-    setStatus(
-      "投稿の編集に失敗しました。"
-    );
+    setStatus("投稿の編集に失敗しました。");
 
     saveButton.disabled = false;
     cancelButton.disabled = false;
@@ -492,16 +395,9 @@ async function savePostEdit(
 // REPORT CONTENT
 // =========================================
 
-async function reportContent(
-  targetType,
-  targetId,
-  button
-) {
+async function reportContent(targetType, targetId, button) {
   if (!currentUser) {
-    setStatus(
-      "接続が完了していません。"
-    );
-
+    setStatus("接続が完了していません。");
     return;
   }
 
@@ -515,8 +411,7 @@ async function reportContent(
     "6：その他"
   ].join("\n");
 
-  const selected =
-    window.prompt(reasonText);
+  const selected = window.prompt(reasonText);
 
   if (selected === null) return;
 
@@ -529,45 +424,36 @@ async function reportContent(
     "6": "other"
   };
 
-  const reason =
-    reasons[selected.trim()];
+  const reason = reasons[selected.trim()];
 
   if (!reason) {
-    window.alert(
-      "1〜6の番号を入力してください。"
-    );
-
+    window.alert("1〜6の番号を入力してください。");
     return;
   }
 
-  const details =
-    window.prompt(
-      "通報内容の詳細があれば入力してください（500文字以内）。\n不要なら空欄のままで構いません。"
-    );
+  const details = window.prompt(
+    "通報内容の詳細があれば入力してください（500文字以内）。\n不要なら空欄のままで構いません。"
+  );
 
   if (details === null) return;
 
   if (details.length > 500) {
-    window.alert(
-      "詳細は500文字以内にしてください。"
-    );
-
+    window.alert("詳細は500文字以内にしてください。");
     return;
   }
 
   button.disabled = true;
 
   try {
-    const { error } =
-      await communityDB.rpc(
-        "submit_content_report",
-        {
-          p_target_type: targetType,
-          p_target_id: targetId,
-          p_reason: reason,
-          p_details: details.trim() || null
-        }
-      );
+    const { error } = await communityDB.rpc(
+      "submit_content_report",
+      {
+        p_target_type: targetType,
+        p_target_id: targetId,
+        p_reason: reason,
+        p_details: details.trim() || null
+      }
+    );
 
     if (error) throw error;
 
@@ -576,19 +462,13 @@ async function reportContent(
     );
 
   } catch (error) {
-    console.error(
-      "通報エラー:",
-      error
-    );
+    console.error("通報エラー:", error);
 
     if (
       error.message &&
       error.message.includes("すでに通報")
     ) {
-      window.alert(
-        "この内容はすでに通報しています。"
-      );
-
+      window.alert("この内容はすでに通報しています。");
     } else {
       window.alert(
         "通報に失敗しました。時間をおいて再度お試しください。"
@@ -604,29 +484,16 @@ async function reportContent(
 // CREATE REPORT BUTTON
 // =========================================
 
-function createReportButton(
-  targetType,
-  targetId
-) {
-  const button =
-    document.createElement("button");
+function createReportButton(targetType, targetId) {
+  const button = document.createElement("button");
 
   button.type = "button";
-  button.className =
-    "button button-secondary";
-
+  button.className = "button button-secondary";
   button.textContent = "通報";
 
-  button.addEventListener(
-    "click",
-    () => {
-      reportContent(
-        targetType,
-        targetId,
-        button
-      );
-    }
-  );
+  button.addEventListener("click", () => {
+    reportContent(targetType, targetId, button);
+  });
 
   return button;
 }
@@ -635,68 +502,52 @@ function createReportButton(
 // LOAD REPLIES
 // =========================================
 
-async function loadReplies(
-  postId,
-  listElement
-) {
+async function loadReplies(postId, listElement) {
   listElement.replaceChildren();
 
-  const loading =
-    document.createElement("p");
-
-  loading.textContent =
-    "返信を読み込んでいます...";
+  const loading = document.createElement("p");
+  loading.textContent = "返信を読み込んでいます...";
 
   listElement.appendChild(loading);
 
   try {
-    const { data, error } =
-      await communityDB.rpc(
-        "get_post_replies",
-        {
-          p_post_id: postId
-        }
-      );
+    const { data, error } = await communityDB.rpc(
+      "get_post_replies",
+      {
+        p_post_id: postId
+      }
+    );
 
     if (error) throw error;
 
     listElement.replaceChildren();
 
     if (!data || data.length === 0) {
-      const empty =
-        document.createElement("p");
+      const empty = document.createElement("p");
 
-      empty.textContent =
-        "まだ返信はありません。";
+      empty.textContent = "まだ返信はありません。";
 
       listElement.appendChild(empty);
-
       return;
     }
 
     data.forEach((reply) => {
-      const item =
-        document.createElement("article");
+      const item = document.createElement("article");
 
-      item.className =
-        "community-reply";
+      item.className = "community-reply";
 
-      const name =
-        document.createElement("strong");
+      const name = document.createElement("strong");
 
       name.textContent =
         reply.display_name || "匿名ユーザー";
 
-      const date =
-        document.createElement("small");
+      const date = document.createElement("small");
 
-      date.textContent =
-        new Date(
-          reply.created_at
-        ).toLocaleString("ja-JP");
+      date.textContent = new Date(
+        reply.created_at
+      ).toLocaleString("ja-JP");
 
-      const body =
-        document.createElement("p");
+      const body = document.createElement("p");
 
       body.textContent = reply.body;
 
@@ -705,10 +556,7 @@ async function loadReplies(
       // 自分以外の返信を通報
       if (reply.is_mine !== true) {
         item.appendChild(
-          createReportButton(
-            "reply",
-            reply.id
-          )
+          createReportButton("reply", reply.id)
         );
       }
 
@@ -721,16 +569,14 @@ async function loadReplies(
         deleteButton.className =
           "button button-secondary";
 
-        deleteButton.textContent =
-          "返信を削除";
+        deleteButton.textContent = "返信を削除";
 
         deleteButton.addEventListener(
           "click",
           async () => {
-            const confirmed =
-              window.confirm(
-                "この返信を削除しますか？"
-              );
+            const confirmed = window.confirm(
+              "この返信を削除しますか？"
+            );
 
             if (!confirmed) return;
 
@@ -755,24 +601,14 @@ async function loadReplies(
                 );
               }
 
-              setStatus(
-                "返信を削除しました。"
-              );
+              setStatus("返信を削除しました。");
 
-              await loadReplies(
-                postId,
-                listElement
-              );
+              await loadReplies(postId, listElement);
 
             } catch (error) {
-              console.error(
-                "返信削除エラー:",
-                error
-              );
+              console.error("返信削除エラー:", error);
 
-              setStatus(
-                "返信の削除に失敗しました。"
-              );
+              setStatus("返信の削除に失敗しました。");
 
               deleteButton.disabled = false;
             }
@@ -786,15 +622,11 @@ async function loadReplies(
     });
 
   } catch (error) {
-    console.error(
-      "返信読み込みエラー:",
-      error
-    );
+    console.error("返信読み込みエラー:", error);
 
     listElement.replaceChildren();
 
-    const message =
-      document.createElement("p");
+    const message = document.createElement("p");
 
     message.textContent =
       "返信を取得できませんでした。";
@@ -807,112 +639,80 @@ async function loadReplies(
 // CREATE REPLY FORM
 // =========================================
 
-function createReplyForm(
-  postId,
-  listElement
-) {
-  const form =
-    document.createElement("form");
+function createReplyForm(postId, listElement) {
+  const form = document.createElement("form");
 
-  form.className =
-    "community-reply-form";
+  form.className = "community-reply-form";
 
-  const textarea =
-    document.createElement("textarea");
+  const textarea = document.createElement("textarea");
 
   textarea.maxLength = 500;
   textarea.rows = 2;
-
-  textarea.placeholder =
-    "返信を書いてみよう...";
-
+  textarea.placeholder = "返信を書いてみよう...";
   textarea.required = true;
 
-  const button =
-    document.createElement("button");
+  const button = document.createElement("button");
 
   button.type = "submit";
-  button.className =
-    "button button-primary";
-
-  button.textContent =
-    "返信する";
+  button.className = "button button-primary";
+  button.textContent = "返信する";
 
   form.append(textarea, button);
 
-  form.addEventListener(
-    "submit",
-    async (event) => {
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-      event.preventDefault();
-
-      if (!currentUser) {
-        setStatus(
-          "接続が完了していません。"
-        );
-
-        return;
-      }
-
-      const body =
-        textarea.value.trim();
-
-      if (!body || body.length > 500) {
-        setStatus(
-          "返信は1〜500文字で入力してください。"
-        );
-
-        return;
-      }
-
-      button.disabled = true;
-
-      try {
-        const { error } =
-          await communityDB.rpc(
-            "create_post_reply",
-            {
-              p_post_id: postId,
-              p_body: body
-            }
-          );
-
-        if (error) throw error;
-
-        textarea.value = "";
-
-        setStatus("返信しました。");
-
-        await loadReplies(
-          postId,
-          listElement
-        );
-
-      } catch (error) {
-        console.error(
-          "返信投稿エラー:",
-          error
-        );
-
-        if (
-          error.message &&
-          error.message.includes("返信制限中です")
-        ) {
-          setStatus(
-            "返信制限中です。10分間に返信できるのは最大5回です。時間をおいて再度お試しください。"
-          );
-
-        } else {
-          setStatus(
-            "返信に失敗しました。時間をおいて再度お試しください。"
-          );
-        }
-
-      } finally {
-        button.disabled = false;
-      }
+    if (!currentUser) {
+      setStatus("接続が完了していません。");
+      return;
     }
-  );
+
+    const body = textarea.value.trim();
+
+    if (!body || body.length > 500) {
+      setStatus("返信は1〜500文字で入力してください。");
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      const { error } = await communityDB.rpc(
+        "create_post_reply",
+        {
+          p_post_id: postId,
+          p_body: body
+        }
+      );
+
+      if (error) throw error;
+
+      textarea.value = "";
+
+      setStatus("返信しました。");
+
+      await loadReplies(postId, listElement);
+
+    } catch (error) {
+      console.error("返信投稿エラー:", error);
+
+      if (
+        error.message &&
+        error.message.includes("返信制限中です")
+      ) {
+        setStatus(
+          "返信制限中です。10分間に返信できるのは最大5回です。時間をおいて再度お試しください。"
+        );
+      } else {
+        setStatus(
+          "返信に失敗しました。時間をおいて再度お試しください。"
+        );
+      }
+
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   return form;
 }
@@ -922,80 +722,60 @@ function createReplyForm(
 // =========================================
 
 function createPostElement(post) {
-  const article =
-    document.createElement("article");
+  const article = document.createElement("article");
 
-  article.className =
-    "community-post";
+  article.className = "community-post";
 
-  const header =
-    document.createElement("div");
+  const header = document.createElement("div");
 
-  header.className =
-    "community-post-user";
+  header.className = "community-post-user";
 
-  const avatar =
-    document.createElement("div");
+  const avatar = document.createElement("div");
 
-  avatar.className =
-    "community-avatar";
-
+  avatar.className = "community-avatar";
   avatar.textContent = "匿";
 
-  const userInfo =
-    document.createElement("div");
+  const userInfo = document.createElement("div");
 
-  const name =
-    document.createElement("strong");
+  const name = document.createElement("strong");
 
   name.textContent =
     post.display_name || "匿名ユーザー";
 
-  const date =
-    document.createElement("span");
+  const date = document.createElement("span");
 
-  date.textContent =
-    new Date(
-      post.created_at
-    ).toLocaleString("ja-JP");
+  date.textContent = new Date(
+    post.created_at
+  ).toLocaleString("ja-JP");
 
   userInfo.append(name, date);
 
   // 編集済み表示
   if (post.updated_at) {
-    const edited =
-      document.createElement("small");
+    const edited = document.createElement("small");
 
     edited.textContent =
       "編集済み：" +
-      new Date(
-        post.updated_at
-      ).toLocaleString("ja-JP");
+      new Date(post.updated_at).toLocaleString("ja-JP");
 
     userInfo.appendChild(edited);
   }
 
   header.append(avatar, userInfo);
 
-  const body =
-    document.createElement("p");
+  const body = document.createElement("p");
 
-  body.className =
-    "community-post-text";
-
+  body.className = "community-post-text";
   body.textContent = post.body;
 
   article.append(header, body);
 
-  const actions =
-    document.createElement("div");
+  const actions = document.createElement("div");
 
-  actions.className =
-    "community-post-actions";
+  actions.className = "community-post-actions";
 
   // 自分の投稿だけ編集・削除可能
   if (post.is_mine === true) {
-
     // EDIT BUTTON
     const editButton =
       document.createElement("button");
@@ -1004,81 +784,69 @@ function createPostElement(post) {
     editButton.className =
       "button button-secondary";
 
-    editButton.textContent =
-      "投稿を編集";
+    editButton.textContent = "投稿を編集";
 
-    editButton.addEventListener(
-      "click",
-      () => {
-        const textarea =
-          document.createElement("textarea");
+    editButton.addEventListener("click", () => {
+      const textarea =
+        document.createElement("textarea");
 
-        textarea.value = post.body;
-        textarea.maxLength = 500;
-        textarea.rows = 4;
+      textarea.value = post.body;
+      textarea.maxLength = 500;
+      textarea.rows = 4;
 
-        textarea.className =
-          "community-edit-textarea";
+      textarea.className =
+        "community-edit-textarea";
 
-        const editArea =
-          document.createElement("div");
+      const editArea =
+        document.createElement("div");
 
-        editArea.className =
-          "community-edit-area";
+      editArea.className =
+        "community-edit-area";
 
-        const saveButton =
-          document.createElement("button");
+      const saveButton =
+        document.createElement("button");
 
-        saveButton.type = "button";
-        saveButton.className =
-          "button button-primary";
+      saveButton.type = "button";
+      saveButton.className =
+        "button button-primary";
 
-        saveButton.textContent =
-          "保存する";
+      saveButton.textContent = "保存する";
 
-        const cancelButton =
-          document.createElement("button");
+      const cancelButton =
+        document.createElement("button");
 
-        cancelButton.type = "button";
-        cancelButton.className =
-          "button button-secondary";
+      cancelButton.type = "button";
+      cancelButton.className =
+        "button button-secondary";
 
-        cancelButton.textContent =
-          "キャンセル";
+      cancelButton.textContent = "キャンセル";
 
-        editArea.append(
+      editArea.append(
+        textarea,
+        saveButton,
+        cancelButton
+      );
+
+      body.replaceWith(editArea);
+
+      editButton.hidden = true;
+
+      saveButton.addEventListener("click", () => {
+        savePostEdit(
+          post.id,
           textarea,
           saveButton,
           cancelButton
         );
+      });
 
-        body.replaceWith(editArea);
+      cancelButton.addEventListener("click", () => {
+        editArea.replaceWith(body);
+        editButton.hidden = false;
+      });
 
-        editButton.hidden = true;
-
-        saveButton.addEventListener(
-          "click",
-          () => {
-            savePostEdit(
-              post.id,
-              textarea,
-              saveButton,
-              cancelButton
-            );
-          }
-        );
-
-        cancelButton.addEventListener(
-          "click",
-          () => {
-            editArea.replaceWith(body);
-            editButton.hidden = false;
-          }
-        );
-
-        textarea.focus();
-      }
-    );
+      textarea.focus();
+    });
 
     actions.appendChild(editButton);
 
@@ -1090,18 +858,11 @@ function createPostElement(post) {
     deleteButton.className =
       "button button-secondary";
 
-    deleteButton.textContent =
-      "投稿を削除";
+    deleteButton.textContent = "投稿を削除";
 
-    deleteButton.addEventListener(
-      "click",
-      () => {
-        deletePost(
-          post.id,
-          deleteButton
-        );
-      }
-    );
+    deleteButton.addEventListener("click", () => {
+      deletePost(post.id, deleteButton);
+    });
 
     actions.appendChild(deleteButton);
   }
@@ -1109,10 +870,7 @@ function createPostElement(post) {
   // 自分以外の投稿を通報
   if (post.is_mine !== true) {
     actions.appendChild(
-      createReportButton(
-        "post",
-        post.id
-      )
+      createReportButton("post", post.id)
     );
   }
 
@@ -1146,42 +904,29 @@ function createPostElement(post) {
   replyList.className =
     "community-reply-list";
 
-  const replyForm =
-    createReplyForm(
-      post.id,
-      replyList
-    );
-
-  replyPanel.append(
-    replyForm,
+  const replyForm = createReplyForm(
+    post.id,
     replyList
   );
+
+  replyPanel.append(replyForm, replyList);
 
   article.appendChild(replyPanel);
 
   // REPLY PANEL TOGGLE
-  replyButton.addEventListener(
-    "click",
-    async () => {
+  replyButton.addEventListener("click", async () => {
+    replyPanel.hidden = !replyPanel.hidden;
 
-      replyPanel.hidden =
-        !replyPanel.hidden;
+    if (!replyPanel.hidden) {
+      replyButton.textContent = "返信を閉じる";
 
-      if (!replyPanel.hidden) {
-        replyButton.textContent =
-          "返信を閉じる";
+      await loadReplies(post.id, replyList);
 
-        await loadReplies(
-          post.id,
-          replyList
-        );
-
-      } else {
-        replyButton.textContent =
-          "返信を見る・返信する";
-      }
+    } else {
+      replyButton.textContent =
+        "返信を見る・返信する";
     }
-  );
+  });
 
   return article;
 }
