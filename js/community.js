@@ -21,7 +21,8 @@ const communityDB = createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-
+window.communityDB = communityDB;
+window.communityCurrentUser = null;
 // =========================================
 // ELEMENTS
 // =========================================
@@ -92,7 +93,7 @@ async function initializeCommunity() {
         "ユーザー情報を取得できませんでした。"
       );
     }
-
+window.communityCurrentUser = currentUser;
     await loadProfile();
     await loadPosts();
 
@@ -935,4 +936,4 @@ function createPostElement(post) {
 // START
 // =========================================
 
-initializeCommunity();
+window.communityReady = initializeCommunity();
