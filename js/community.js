@@ -177,12 +177,14 @@ if (postForm) {
     setStatus("投稿しています...");
 
     try {
-      const { error } = await communityDB
-        .from("posts")
-        .insert({
-          user_id: currentUser.id,
-          body: body
-        });
+    const { error } = await communityDB.rpc(
+  "create_community_post",
+  {
+    p_body: body
+  }
+);
+
+if (error) throw error;
 
       if (error) throw error;
 
