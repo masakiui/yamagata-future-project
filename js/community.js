@@ -194,9 +194,21 @@ if (error) throw error;
 
       await loadPosts();
 
-    } catch (error) {
-      console.error(error);
-      setStatus("投稿に失敗しました。");
+   
+} catch (error) {
+  console.error(error);
+
+  if (
+    error.message &&
+    error.message.includes("投稿制限中です")
+  ) {
+    setStatus(
+      "投稿制限中です。10分間に投稿できるのは最大5回です。時間をおいて再度お試しください。"
+    );
+  } else {
+    setStatus("投稿に失敗しました。");
+  }
+
 
     } finally {
       if (button) button.disabled = false;
