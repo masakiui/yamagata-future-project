@@ -294,12 +294,17 @@ async function deletePost(postId, button) {
 
     await loadPosts();
 
-  } catch (error) {
-    console.error(error);
-    setStatus("投稿の削除に失敗しました。");
-    button.disabled = false;
-  }
-}
+     } catch (error) {
+      console.error("投稿エラー詳細:", error);
+
+      setStatus(
+        "エラー内容：" +
+        (error.message || "詳細不明")
+      );
+
+    } finally {
+      if (button) button.disabled = false;
+    }
 
 // =========================================
 // EDIT POST
