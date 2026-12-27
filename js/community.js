@@ -196,26 +196,22 @@ if (postForm) {
       await loadPosts();
 
    
-} catch (error) {
-  console.error(error);
+    } catch (error) {
+      console.error("投稿エラー詳細:", error);
 
-  if (
-    error.message &&
-    error.message.includes("投稿制限中です")
-  ) {
-    setStatus(
-      "投稿制限中です。10分間に投稿できるのは最大5回です。時間をおいて再度お試しください。"
-    );
-  } else {
-    setStatus("投稿に失敗しました。");
-  }
-
+      setStatus(
+        "投稿エラー：" +
+        JSON.stringify({
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        })
+      );
 
     } finally {
       if (button) button.disabled = false;
     }
-  });
-}
 
 // LOAD POSTS
 async function loadPosts() {
