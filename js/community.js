@@ -176,17 +176,18 @@ if (postForm) {
 
     setStatus("投稿しています...");
 
-    try {
-    const { error } = await communityDB.rpc(
-  "create_community_post",
-  {
-    p_body: body
-  }
-);
+      try {
+      const { error } = await communityDB.rpc(
+        "create_community_post",
+        {
+          p_body: body
+        }
+      );
 
-if (error) throw error;
-
-      if (error) throw error;
+      if (error) {
+        console.error("投稿RPCエラー:", error);
+        throw error;
+      }
 
       postInput.value = "";
 
