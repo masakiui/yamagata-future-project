@@ -1,13 +1,13 @@
+
 /* =========================================
    YAMAGATA FUTURE PROJECT
-   COMMUNITY SYSTEM v3
+   COMMUNITY SYSTEM v4
 ========================================= */
 
 // SUPABASE SETTINGS
 const SUPABASE_URL =
   "https://crktpinmcizkgnitapxm.supabase.co";
 
-// 現在のPublishable keyをそのまま設定
 const SUPABASE_KEY =
   "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
 
@@ -288,6 +288,51 @@ async function deletePost(postId, button) {
 }
 
 // =========================================
+// EDIT POST
+// =========================================
+
+async function savePostEdit(postId, textarea, saveButton, cancelButton) {
+  const body = textarea.value.trim();
+
+  if (!body || body.length > 500) {
+    setStatus("投稿は1〜500文字で入力してください。");
+    return;
+  }
+
+  saveButton.disabled = true;
+  cancelButton.disabled = true;
+
+  setStatus("投稿を更新しています...");
+
+  try {
+    const { data, error } = await communityDB.rpc(
+      "edit_my_post",
+      {
+        p_post_id: postId,
+        p_body: body
+      }
+    );
+
+    if (error) throw error;
+
+    if (data !== true) {
+      throw new Error("投稿を更新できませんでした。");
+    }
+
+    setStatus("投稿を編集しました。");
+
+    await loadPosts();
+
+  } catch (error) {
+    console.error(error);
+    setStatus("投稿の編集に失敗しました。");
+
+    saveButton.disabled = false;
+    cancelButton.disabled = false;
+  }
+}
+
+// =========================================
 // REPORT CONTENT
 // =========================================
 
@@ -433,12 +478,15 @@ async function loadReplies(postId, listElement) {
       body.textContent = reply.body;
 
       item.append(name, date, body);
-// 自分以外の返信を通報
-if (reply.is_mine !== true) {
-  item.appendChild(
-    createReportButton("reply", reply.id)
-  );
-}
+
+      // 自分以外の返信を通報
+      if (reply.is_mine !== true) {
+        item.appendChild(
+          createReportButton("reply", reply.id)
+        );
+      }
+
+      // 自分の返信だけ削除可能
       if (reply.is_mine === true) {
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
@@ -557,8 +605,10 @@ function createReplyForm(postId, listElement) {
   return form;
 }
 
-
+// =========================================
 // CREATE POST ELEMENT
+// =========================================
+
 function createPostElement(post) {
   const article = document.createElement("article");
   article.className = "community-post";
@@ -582,6 +632,17 @@ function createPostElement(post) {
   ).toLocaleString("ja-JP");
 
   userInfo.append(name, date);
+
+  // 編集済み表示
+  if (post.updated_at) {
+    const edited = document.createElement("small");
+    edited.textContent =
+      "編集済み：" +
+      new Date(post.updated_at).toLocaleString("ja-JP");
+
+    userInfo.appendChild(edited);
+  }
+
   header.append(avatar, userInfo);
 
   const body = document.createElement("p");
@@ -593,8 +654,63 @@ function createPostElement(post) {
   const actions = document.createElement("div");
   actions.className = "community-post-actions";
 
-  // 自分の投稿だけ削除可能
+  // 自分の投稿だけ編集・削除可能
   if (post.is_mine === true) {
+
+    // 編集ボタン
+    const editButton = document.createElement("button");
+
+    editButton.type = "button";
+    editButton.className = "button button-secondary";
+    editButton.textContent = "投稿を編集";
+
+    editButton.addEventListener("click", () => {
+      const textarea = document.createElement("textarea");
+
+      textarea.value = post.body;
+      textarea.maxLength = 500;
+      textarea.rows = 4;
+      textarea.className = "community-edit-textarea";
+
+      const editArea = document.createElement("div");
+      editArea.className = "community-edit-area";
+
+      const saveButton = document.createElement("button");
+      saveButton.type = "button";
+      saveButton.className = "button button-primary";
+      saveButton.textContent = "保存する";
+
+      const cancelButton = document.createElement("button");
+      cancelButton.type = "button";
+      cancelButton.className = "button button-secondary";
+      cancelButton.textContent = "キャンセル";
+
+      editArea.append(textarea, saveButton, cancelButton);
+
+      body.replaceWith(editArea);
+
+      editButton.hidden = true;
+
+      saveButton.addEventListener("click", () => {
+        savePostEdit(
+          post.id,
+          textarea,
+          saveButton,
+          cancelButton
+        );
+      });
+
+      cancelButton.addEventListener("click", () => {
+        editArea.replaceWith(body);
+        editButton.hidden = false;
+      });
+
+      textarea.focus();
+    });
+
+    actions.appendChild(editButton);
+
+    // 削除ボタン
     const deleteButton = document.createElement("button");
 
     deleteButton.type = "button";
@@ -607,12 +723,14 @@ function createPostElement(post) {
 
     actions.appendChild(deleteButton);
   }
-// 通報ボタン
-if (post.is_mine !== true) {
-  actions.appendChild(
-    createReportButton("post", post.id)
-  );
-}
+
+  // 自分以外の投稿を通報
+  if (post.is_mine !== true) {
+    actions.appendChild(
+      createReportButton("post", post.id)
+    );
+  }
+
   // 返信表示ボタン
   const replyButton = document.createElement("button");
 
