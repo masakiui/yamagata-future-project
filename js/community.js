@@ -9,7 +9,7 @@ const SUPABASE_URL =
   "https://crktpinmcizkgnitapxm.supabase.co";
 
 const SUPABASE_KEY =
-  "ここに現在使用しているPublishable Keyを入れる";
+  "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
 
 const { createClient } = window.supabase;
 
