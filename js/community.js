@@ -660,15 +660,29 @@ function createReplyForm(postId, listElement) {
 
       await loadReplies(postId, listElement);
 
+  
     } catch (error) {
       console.error("返信投稿エラー:", error);
-      setStatus("返信に失敗しました。");
+
+      if (
+        error.message &&
+        error.message.includes("返信制限中です")
+      ) {
+        setStatus(
+          "返信制限中です。10分間に返信できるのは最大5回です。時間をおいて再度お試しください。"
+        );
+      } else {
+        setStatus("返信に失敗しました。時間をおいて再度お試しください。");
+      }
 
     } finally {
       button.disabled = false;
     }
-  });
+```
 
+これで利用者にも制限理由が伝わるようになる。
+
+変更を保存したら教えてね。次は実機で6回目の返信拒否を検証しよう！
   return form;
 }
 
