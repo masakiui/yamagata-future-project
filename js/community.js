@@ -449,7 +449,7 @@ async function loadReplies(postId, listElement) {
       "get_post_replies",
       { p_post_id: postId }
     );
-
+console.log("COMMUNITY投稿データ:", data);
     if (error) throw error;
 
     listElement.replaceChildren();
