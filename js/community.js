@@ -13,7 +13,7 @@ const SUPABASE_URL =
 
 // 現在のPublishable Keyを設定
 const SUPABASE_KEY =
-  "ここに現在のPublishable Keyを貼り付け";
+  "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
 
 const { createClient } = window.supabase;
 
