@@ -75,7 +75,8 @@
     }
 
     .admin-form input,
-    .admin-report select {
+    .admin-report select,
+    .admin-member select {
       width: 100%;
       padding: 13px;
       color: #F2F6F2;
@@ -86,7 +87,8 @@
     }
 
     .admin-form input:focus,
-    .admin-report select:focus {
+    .admin-report select:focus,
+    .admin-member select:focus {
       outline: 2px solid #6B9872;
       outline-offset: 2px;
     }
@@ -106,7 +108,8 @@
       margin-bottom: 20px;
     }
 
-    .admin-report {
+    .admin-report,
+    .admin-member {
       padding: 22px;
       margin-bottom: 18px;
       background: #111C19;
@@ -114,17 +117,21 @@
       border-radius: 9px;
     }
 
-    .admin-report h3 {
+    .admin-report h3,
+    .admin-member h3 {
       margin: 12px 0;
       font-size: 1.05rem;
+      overflow-wrap: anywhere;
     }
 
-    .admin-report p {
+    .admin-report p,
+    .admin-member p {
       overflow-wrap: anywhere;
       line-height: 1.8;
     }
 
-    .admin-report-meta {
+    .admin-report-meta,
+    .admin-member-meta {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -132,13 +139,16 @@
       font-size: 0.82rem;
     }
 
-    .admin-report-content {
+    .admin-report-content,
+    .admin-member-description {
       padding: 14px;
       background: #1B2923;
       border-radius: 6px;
+      white-space: pre-wrap;
     }
 
-    .admin-report-actions {
+    .admin-report-actions,
+    .admin-member-actions {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -146,8 +156,24 @@
       margin-top: 18px;
     }
 
-    .admin-report-actions select {
+    .admin-report-actions select,
+    .admin-member-actions select {
       max-width: 220px;
+    }
+
+    .admin-member-status {
+      display: inline-block;
+      padding: 5px 12px;
+      margin: 5px 0;
+      color: #D9E8D5;
+      background: #34473C;
+      border-radius: 20px;
+      font-size: 0.82rem;
+    }
+
+    .admin-section-description {
+      color: #AABBB0;
+      line-height: 1.8;
     }
 
     .admin-hidden {
@@ -163,12 +189,14 @@
         padding: 20px;
       }
 
-      .admin-report-actions {
+      .admin-report-actions,
+      .admin-member-actions {
         align-items: stretch;
         flex-direction: column;
       }
 
-      .admin-report-actions select {
+      .admin-report-actions select,
+      .admin-member-actions select {
         max-width: none;
       }
     }
@@ -274,12 +302,13 @@
         class="admin-hidden"
       >
 
+        <!-- ADMIN TOOLBAR -->
         <div class="admin-panel">
 
           <div class="admin-toolbar">
             <div>
-              <h2>通報管理</h2>
-              <p>利用者から届いた通報を確認・対応します。</p>
+              <h2>運営管理</h2>
+              <p>COMMUNITYの運営・確認を行います。</p>
             </div>
 
             <button
@@ -298,11 +327,66 @@
             aria-live="polite"
           ></p>
 
+        </div>
+
+        <!-- MEMBERS REVIEW -->
+        <section class="admin-panel">
+
+          <div class="admin-toolbar">
+            <div>
+              <h2>MEMBERS確認申請</h2>
+              <p class="admin-section-description">
+                利用者から届いたメンバー確認申請を審査します。
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="button button-secondary"
+              id="admin-member-refresh-button"
+            >
+              申請を再読み込み
+            </button>
+          </div>
+
+          <p
+            id="admin-member-status"
+            class="admin-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+          <div id="admin-member-list">
+            <p>確認申請を読み込んでいます...</p>
+          </div>
+
+        </section>
+
+        <!-- REPORT MANAGEMENT -->
+        <section class="admin-panel">
+
+          <div class="admin-toolbar">
+            <div>
+              <h2>通報管理</h2>
+              <p class="admin-section-description">
+                利用者から届いた通報を確認・対応します。
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="button button-secondary"
+              id="admin-report-refresh-button"
+            >
+              通報を再読み込み
+            </button>
+          </div>
+
           <div id="admin-report-list">
             <p>通報データを読み込んでいます...</p>
           </div>
 
-        </div>
+        </section>
 
       </section>
 
@@ -331,4 +415,3 @@
 
 </body>
 </html>
-
