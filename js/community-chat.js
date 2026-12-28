@@ -38,24 +38,36 @@ const chatSection = document.getElementById("chat");
 async function initializeCommunityChat() {
   if (!chatSection) return;
 
-  if (!window.communityDB) {
-    console.error(
-      "COMMUNITYのSupabase接続を取得できません。"
-    );
-    return;
-  }
+  try {
+    // COMMUNITY本体の初期化完了を待つ
+    if (window.communityReady) {
+      await window.communityReady;
+    }
 
-  if (!window.communityCurrentUser) {
-    console.error(
-      "COMMUNITYのログイン情報を取得できません。"
-    );
-    return;
-  }
+    if (!window.communityDB) {
+      throw new Error("Supabase接続を取得できません。");
+    }
 
-  buildChatInterface();
-  await loadChatRooms();
+    if (!window.communityCurrentUser) {
+      throw new Error("匿名ユーザー情報を取得できません。");
+    }
+
+    buildChatInterface();
+    await loadChatRooms();
+
+  } catch (error) {
+    console.error("チャット初期化エラー:", error);
+
+    const status = document.getElementById(
+      "community-chat-status"
+    );
+
+    if (status) {
+      status.textContent =
+        "チャットを開始できませんでした。";
+    }
+  }
 }
-
 // =========================================
 // BUILD INTERFACE
 // =========================================
