@@ -1,7 +1,8 @@
 
 /* =========================================
    YAMAGATA FUTURE PROJECT
-   COMMUNITY ADMIN SYSTEM v1
+   COMMUNITY ADMIN SYSTEM v2
+   REPORT + MEMBERS REVIEW
 ========================================= */
 
 // =========================================
@@ -11,13 +12,10 @@
 const SUPABASE_URL =
   "https://crktpinmcizkgnitapxm.supabase.co";
 
-// community.js に設定している既存の
-// Publishable key をここにも設定する
+// 現在使用しているPublishable Keyを設定する
 const SUPABASE_KEY =
-  "sb_publishable_CMnhdVLulSGBbLVyqfsV5Q_-urygkBw";
+  "ここに現在のPublishable Keyを設定";
 
-// 管理者専用の認証セッションを使用する。
-// 一般利用者の匿名セッションとは分離する。
 const { createClient } = window.supabase;
 
 const adminDB = createClient(
@@ -32,6 +30,7 @@ const adminDB = createClient(
     }
   }
 );
+
 
 // =========================================
 // ELEMENTS
@@ -67,6 +66,18 @@ const logoutButton =
 const reportList =
   document.getElementById("admin-report-list");
 
+const memberList =
+  document.getElementById("admin-member-list");
+
+const memberStatus =
+  document.getElementById("admin-member-status");
+
+const reportRefreshButton =
+  document.getElementById("admin-report-refresh-button");
+
+const memberRefreshButton =
+  document.getElementById("admin-member-refresh-button");
+
 
 // =========================================
 // STATUS
@@ -80,9 +91,13 @@ function setAdminStatus(message) {
   adminStatus.textContent = message;
 }
 
+function setMemberStatus(message) {
+  memberStatus.textContent = message;
+}
+
 
 // =========================================
-// LOGIN / DASHBOARD DISPLAY
+// DISPLAY
 // =========================================
 
 function showLogin() {
@@ -110,8 +125,6 @@ async function verifyAdmin() {
     throw new Error("ログイン情報を確認できません。");
   }
 
-  // 管理者専用RPCで権限を確認する。
-  // 一般ユーザーや匿名ユーザーは拒否される。
   const {
     data,
     error
@@ -122,6 +135,18 @@ async function verifyAdmin() {
   }
 
   return data;
+}
+
+
+// =========================================
+// LOAD ALL ADMIN DATA
+// =========================================
+
+async function loadAdminData() {
+  await Promise.all([
+    loadReports(),
+    loadMemberRequests()
+  ]);
 }
 
 
@@ -143,24 +168,29 @@ async function initializeAdmin() {
     if (error) throw error;
 
     if (!session) {
-      setLoginStatus("管理者アカウントでログインしてください。");
+      setLoginStatus(
+        "管理者アカウントでログインしてください。"
+      );
       return;
     }
 
-    // セッションがあっても管理者権限を必ず検証
-    const reports = await verifyAdmin();
+    await verifyAdmin();
 
     showDashboard();
-    renderReports(reports);
 
-    setAdminStatus("管理者としてログインしています。");
+    setAdminStatus(
+      "管理者としてログインしています。"
+    );
+
+    await loadAdminData();
 
   } catch (error) {
-    console.error(error);
+    console.error("管理者初期化エラー:", error);
 
     await adminDB.auth.signOut();
 
     showLogin();
+
     setLoginStatus(
       "認証できませんでした。管理者アカウントを確認してください。"
     );
@@ -180,11 +210,14 @@ if (loginForm) {
     const password = passwordInput.value;
 
     if (!email || !password) {
-      setLoginStatus("メールアドレスとパスワードを入力してください。");
+      setLoginStatus(
+        "メールアドレスとパスワードを入力してください。"
+      );
       return;
     }
 
     loginButton.disabled = true;
+
     setLoginStatus("ログインしています...");
 
     try {
@@ -199,23 +232,27 @@ if (loginForm) {
       if (error) throw error;
 
       if (!data.user) {
-        throw new Error("ユーザー情報を取得できませんでした。");
+        throw new Error(
+          "ユーザー情報を取得できませんでした。"
+        );
       }
 
-      // ログイン成功だけでは管理画面を開かない。
-      // データ取得RPCで管理者権限を確認する。
-      const reports = await verifyAdmin();
+      await verifyAdmin();
 
       passwordInput.value = "";
 
       showDashboard();
-      renderReports(reports);
 
-      setAdminStatus("管理者としてログインしました。");
       setLoginStatus("");
 
+      setAdminStatus(
+        "管理者としてログインしました。"
+      );
+
+      await loadAdminData();
+
     } catch (error) {
-      console.error(error);
+      console.error("管理者ログインエラー:", error);
 
       await adminDB.auth.signOut();
 
@@ -227,51 +264,6 @@ if (loginForm) {
       loginButton.disabled = false;
     }
   });
-}
-
-
-// =========================================
-// LOAD REPORTS
-// =========================================
-
-async function loadReports() {
-  setAdminStatus("通報データを取得しています...");
-
-  reportList.replaceChildren();
-
-  const loading = document.createElement("p");
-  loading.textContent = "読み込み中...";
-  reportList.appendChild(loading);
-
-  try {
-    const {
-      data,
-      error
-    } = await adminDB.rpc("get_admin_reports");
-
-    if (error) throw error;
-
-    renderReports(data);
-
-    setAdminStatus(
-      `${data.length}件の通報を取得しました。`
-    );
-
-  } catch (error) {
-    console.error(error);
-
-    reportList.replaceChildren();
-
-    const message = document.createElement("p");
-    message.textContent =
-      "通報データを取得できませんでした。";
-
-    reportList.appendChild(message);
-
-    setAdminStatus(
-      "取得に失敗しました。管理者権限と通信状態を確認してください。"
-    );
-  }
 }
 
 
@@ -311,6 +303,42 @@ function getTargetLabel(type) {
 
 
 // =========================================
+// LOAD REPORTS
+// =========================================
+
+async function loadReports() {
+  reportList.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.textContent = "通報データを読み込んでいます...";
+
+  reportList.appendChild(loading);
+
+  try {
+    const {
+      data,
+      error
+    } = await adminDB.rpc("get_admin_reports");
+
+    if (error) throw error;
+
+    renderReports(data);
+
+  } catch (error) {
+    console.error("通報取得エラー:", error);
+
+    reportList.replaceChildren();
+
+    const message = document.createElement("p");
+    message.textContent =
+      "通報データを取得できませんでした。";
+
+    reportList.appendChild(message);
+  }
+}
+
+
+// =========================================
 // RENDER REPORTS
 // =========================================
 
@@ -329,33 +357,29 @@ function renderReports(reports) {
     const card = document.createElement("article");
     card.className = "admin-report";
 
-    // 通報日時
     const date = document.createElement("p");
     date.className = "admin-report-meta";
     date.textContent =
       `通報日時：${new Date(report.reported_at).toLocaleString("ja-JP")}`;
 
-    // 通報対象
     const target = document.createElement("p");
     target.className = "admin-report-meta";
     target.textContent =
       `${getTargetLabel(report.target_type)} ID：${report.target_id}`;
 
-    // 通報理由
     const reason = document.createElement("h3");
     reason.textContent =
       `通報理由：${getReasonLabel(report.reason)}`;
 
-    // 対象の投稿・返信
     const contentTitle = document.createElement("strong");
     contentTitle.textContent = "通報対象の内容";
 
     const content = document.createElement("p");
     content.className = "admin-report-content";
     content.textContent =
-      report.content_body || "対象の内容を取得できませんでした。";
+      report.content_body ||
+      "対象の内容を取得できませんでした。";
 
-    // 詳細
     const detailTitle = document.createElement("strong");
     detailTitle.textContent = "通報者からの詳細";
 
@@ -363,16 +387,15 @@ function renderReports(reports) {
     detail.textContent =
       report.details || "詳細情報はありません。";
 
-    // 現在の状況
     const currentStatus = document.createElement("p");
     currentStatus.textContent =
       `現在の対応状況：${getStatusLabel(report.status)}`;
 
-    // ステータス変更
     const actions = document.createElement("div");
     actions.className = "admin-report-actions";
 
     const select = document.createElement("select");
+
     select.setAttribute(
       "aria-label",
       `通報ID ${report.report_id} の対応状況`
@@ -398,6 +421,7 @@ function renderReports(reports) {
     });
 
     const updateButton = document.createElement("button");
+
     updateButton.type = "button";
     updateButton.className = "button button-primary";
     updateButton.textContent = "対応状況を保存";
@@ -462,7 +486,9 @@ async function updateReportStatus(
     if (error) throw error;
 
     if (data !== true) {
-      throw new Error("通報情報を更新できませんでした。");
+      throw new Error(
+        "通報情報を更新できませんでした。"
+      );
     }
 
     setAdminStatus("対応状況を更新しました。");
@@ -470,7 +496,7 @@ async function updateReportStatus(
     await loadReports();
 
   } catch (error) {
-    console.error(error);
+    console.error("通報更新エラー:", error);
 
     setAdminStatus(
       "更新できませんでした。管理者権限や通信状態を確認してください。"
@@ -479,6 +505,292 @@ async function updateReportStatus(
     button.disabled = false;
     button.textContent = "対応状況を保存";
   }
+}
+
+
+// =========================================
+// MEMBER LABELS
+// =========================================
+
+function getMemberTypeLabel(type) {
+  const labels = {
+    individual: "個人",
+    company: "企業",
+    organization: "団体",
+    sole_proprietor: "個人事業主"
+  };
+
+  return labels[type] || "不明";
+}
+
+
+// =========================================
+// LOAD MEMBER REQUESTS
+// =========================================
+
+async function loadMemberRequests() {
+  memberList.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.textContent =
+    "確認申請を読み込んでいます...";
+
+  memberList.appendChild(loading);
+
+  setMemberStatus("申請を取得しています...");
+
+  try {
+    const {
+      data,
+      error
+    } = await adminDB.rpc(
+      "get_admin_community_member_requests"
+    );
+
+    if (error) throw error;
+
+    renderMemberRequests(data);
+
+    setMemberStatus(
+      `${data ? data.length : 0}件の確認申請があります。`
+    );
+
+  } catch (error) {
+    console.error("MEMBERS申請取得エラー:", error);
+
+    memberList.replaceChildren();
+
+    const message = document.createElement("p");
+    message.textContent =
+      "確認申請を取得できませんでした。";
+
+    memberList.appendChild(message);
+
+    setMemberStatus(
+      "取得に失敗しました。管理者権限とRPC設定を確認してください。"
+    );
+  }
+}
+
+
+// =========================================
+// RENDER MEMBER REQUESTS
+// =========================================
+
+function renderMemberRequests(members) {
+  memberList.replaceChildren();
+
+  if (!members || members.length === 0) {
+    const empty = document.createElement("p");
+
+    empty.textContent =
+      "現在、確認申請中のメンバーはいません。";
+
+    memberList.appendChild(empty);
+    return;
+  }
+
+  members.forEach((member) => {
+    const card = document.createElement("article");
+    card.className = "admin-member";
+
+    // RPCの戻り値がidまたはmember_idのどちらでも対応
+    const memberId =
+      member.id ?? member.member_id;
+
+    if (memberId === undefined || memberId === null) {
+      console.error(
+        "メンバーIDが取得できません:",
+        member
+      );
+      return;
+    }
+
+    const name = document.createElement("h3");
+    name.textContent =
+      member.display_name || "名称未設定";
+
+    const type = document.createElement("p");
+    type.className = "admin-member-meta";
+    type.textContent =
+      `登録区分：${getMemberTypeLabel(member.member_type)}`;
+
+    const status = document.createElement("span");
+    status.className = "admin-member-status";
+    status.textContent = "確認申請中";
+
+    const descriptionTitle =
+      document.createElement("strong");
+
+    descriptionTitle.textContent = "説明";
+
+    const description = document.createElement("p");
+    description.className =
+      "admin-member-description";
+
+    description.textContent =
+      member.description || "説明は登録されていません。";
+
+    const requestDate = document.createElement("p");
+    requestDate.className = "admin-member-meta";
+
+    const requestedAt =
+      member.verification_requested_at ||
+      member.created_at;
+
+    requestDate.textContent =
+      requestedAt
+        ? `申請日時：${new Date(requestedAt).toLocaleString("ja-JP")}`
+        : "申請日時：不明";
+
+    const actions = document.createElement("div");
+    actions.className = "admin-member-actions";
+
+    // 確認済みにする
+    const approveButton =
+      document.createElement("button");
+
+    approveButton.type = "button";
+    approveButton.className =
+      "button button-primary";
+
+    approveButton.textContent = "確認済みにする";
+
+    approveButton.addEventListener("click", async () => {
+      await reviewMember(
+        memberId,
+        "verified",
+        approveButton,
+        rejectButton
+      );
+    });
+
+    // 未確認に戻す
+    const rejectButton =
+      document.createElement("button");
+
+    rejectButton.type = "button";
+    rejectButton.className =
+      "button button-secondary";
+
+    rejectButton.textContent = "未確認に戻す";
+
+    rejectButton.addEventListener("click", async () => {
+      await reviewMember(
+        memberId,
+        "unverified",
+        rejectButton,
+        approveButton
+      );
+    });
+
+    actions.append(
+      approveButton,
+      rejectButton
+    );
+
+    card.append(
+      name,
+      type,
+      status,
+      descriptionTitle,
+      description,
+      requestDate,
+      actions
+    );
+
+    memberList.appendChild(card);
+  });
+}
+
+
+// =========================================
+// REVIEW MEMBER
+// =========================================
+
+async function reviewMember(
+  memberId,
+  decision,
+  button,
+  otherButton
+) {
+  const isApprove = decision === "verified";
+
+  const message = isApprove
+    ? "このメンバーを確認済みにしますか？"
+    : "この申請を承認せず、未確認に戻しますか？";
+
+  const confirmed = window.confirm(message);
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  otherButton.disabled = true;
+
+  button.textContent = "処理中...";
+
+  try {
+    const {
+      data,
+      error
+    } = await adminDB.rpc(
+      "review_community_member",
+      {
+        p_member_id: memberId,
+        p_decision: decision
+      }
+    );
+
+    if (error) throw error;
+
+    if (data !== true) {
+      throw new Error(
+        "メンバー情報を更新できませんでした。"
+      );
+    }
+
+    setMemberStatus(
+      isApprove
+        ? "メンバーを確認済みにしました。"
+        : "メンバーを未確認に戻しました。"
+    );
+
+    await loadMemberRequests();
+
+  } catch (error) {
+    console.error("MEMBERS審査エラー:", error);
+
+    setMemberStatus(
+      "審査処理に失敗しました。管理者権限と通信状態を確認してください。"
+    );
+
+    button.disabled = false;
+    otherButton.disabled = false;
+
+    button.textContent =
+      isApprove
+        ? "確認済みにする"
+        : "未確認に戻す";
+  }
+}
+
+
+// =========================================
+// REFRESH BUTTONS
+// =========================================
+
+if (reportRefreshButton) {
+  reportRefreshButton.addEventListener(
+    "click",
+    loadReports
+  );
+}
+
+if (memberRefreshButton) {
+  memberRefreshButton.addEventListener(
+    "click",
+    loadMemberRequests
+  );
 }
 
 
@@ -497,7 +809,8 @@ if (logoutButton) {
     logoutButton.disabled = true;
 
     try {
-      const { error } = await adminDB.auth.signOut();
+      const { error } =
+        await adminDB.auth.signOut();
 
       if (error) throw error;
 
@@ -507,13 +820,17 @@ if (logoutButton) {
 
       setLoginStatus("ログアウトしました。");
       setAdminStatus("");
+      setMemberStatus("");
 
       reportList.replaceChildren();
+      memberList.replaceChildren();
 
     } catch (error) {
-      console.error(error);
+      console.error("ログアウトエラー:", error);
 
-      setAdminStatus("ログアウトに失敗しました。");
+      setAdminStatus(
+        "ログアウトに失敗しました。"
+      );
 
     } finally {
       logoutButton.disabled = false;
@@ -527,4 +844,3 @@ if (logoutButton) {
 // =========================================
 
 initializeAdmin();
-
